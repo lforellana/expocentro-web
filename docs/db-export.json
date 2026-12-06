@@ -1,17 +1,127 @@
 {
-  "generado_at": "2026-12-06T07:15:16Z",
+  "generado_at": "2026-12-06T07:59:23Z",
   "motor": "PostgreSQL 18.6 on x86_64-pc-linux-gnu",
   "fuente": "Base de datos real en Azure Database for PostgreSQL (expocentro-pg-dev-lfo), catálogo pg_catalog",
   "base_datos": "expocentro_dev",
   "esquema": "public",
-  "ultima_migracion": "20261206041605_AgregarAuditoria",
+  "ultima_migracion": "20261206074234_AgregarAdjuntosSolicitud",
   "control_acceso": "servidor",
   "verificacion_path": "expocentro-web/Program.cs",
   "control_acceso_detalle": "PostgreSQL no tiene políticas RLS en este proyecto. El acceso a los datos se verifica en el servidor: políticas de autorización Coordinacion y Administracion (Program.cs), filtro por dueño MisSolicitudes() en Controllers/SolicitudesController.cs y filtro global que exige sesión.",
   "tablas": [
     {
+      "nombre": "AdjuntosSolicitud",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitudEventoId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "NombreArchivo",
+          "tipo": "character varying(150)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TipoContenido",
+          "tipo": "character varying(50)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TamanoBytes",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Contenido",
+          "tipo": "bytea",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "HashSha256",
+          "tipo": "character(64)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SubidoPorUsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaSubida",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_AdjuntosSolicitud_SolicitudEventoId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_AdjuntosSolicitud_SolicitudEventoId\" ON public.\"AdjuntosSolicitud\" USING btree (\"SolicitudEventoId\")"
+        },
+        {
+          "nombre": "IX_AdjuntosSolicitud_SubidoPorUsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_AdjuntosSolicitud_SubidoPorUsuarioId\" ON public.\"AdjuntosSolicitud\" USING btree (\"SubidoPorUsuarioId\")"
+        },
+        {
+          "nombre": "PK_AdjuntosSolicitud",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_AdjuntosSolicitud\" ON public.\"AdjuntosSolicitud\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_AdjuntosSolicitud_SolicitudesEvento_SolicitudEventoId",
+          "columna": "SolicitudEventoId",
+          "tabla_referenciada": "\"SolicitudesEvento\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_AdjuntosSolicitud_Usuarios_SubidoPorUsuarioId",
+          "columna": "SubidoPorUsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
       "nombre": "AlimentacionesEvento",
-      "filas": 6,
+      "filas": 7,
       "columnas": [
         {
           "nombre": "Id",
@@ -204,7 +314,7 @@
     },
     {
       "nombre": "HistorialEstadosSolicitud",
-      "filas": 22,
+      "filas": 23,
       "columnas": [
         {
           "nombre": "Id",
@@ -293,7 +403,7 @@
     },
     {
       "nombre": "RegistrosAuditoria",
-      "filas": 20,
+      "filas": 25,
       "columnas": [
         {
           "nombre": "Id",
@@ -548,7 +658,7 @@
     },
     {
       "nombre": "SolicitudesEvento",
-      "filas": 10,
+      "filas": 11,
       "columnas": [
         {
           "nombre": "Id",
@@ -793,7 +903,7 @@
     },
     {
       "nombre": "SolicitudesMontaje",
-      "filas": 12,
+      "filas": 13,
       "columnas": [
         {
           "nombre": "Id",
@@ -875,7 +985,7 @@
     },
     {
       "nombre": "SolicitudesServicio",
-      "filas": 16,
+      "filas": 17,
       "columnas": [
         {
           "nombre": "Id",
