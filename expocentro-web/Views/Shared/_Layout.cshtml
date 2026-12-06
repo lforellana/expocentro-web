@@ -24,6 +24,13 @@
         ? await Db.SolicitudesEvento.CountAsync(x => x.Estado.Nombre == Estados.Enviada)
         : 0;
 
+    // Áreas de servicio para el menú "Solicitudes" (TI, Marketing, Servicios Generales…)
+    var areasTicket = autenticado
+        ? await Db.AreasServicio.AsNoTracking().Where(x => x.Activo).OrderBy(x => x.Id)
+            .Select(x => new { x.Id, x.Nombre, x.Icono }).ToListAsync()
+        : new();
+    var areaActual = Context.Request.Query["area"].ToString();
+
     var rolTexto = esAdmin ? "Administrador" : esCoordinador ? "Coordinación" : "Solicitante";
 }
 <html lang="es">
@@ -59,14 +66,20 @@
                     <i class="bi bi-calendar3"></i> Calendario de salones
                 </a>
 
-                <div class="app-nav-title">Mis eventos</div>
-                <a class="@(accion == "Create" && controlador == "Solicitudes" ? "active" : "")"
-                   asp-controller="Solicitudes" asp-action="Create">
-                    <i class="bi bi-plus-circle"></i> Nueva solicitud
+                <div class="app-nav-title">Solicitudes</div>
+                <a class="@Activo("Solicitudes")" asp-controller="Solicitudes" asp-action="Index">
+                    <i class="bi bi-calendar-event"></i> Eventos
                 </a>
-                <a class="@(controlador == "Solicitudes" && accion != "Create" ? "active" : "")"
-                   asp-controller="Solicitudes" asp-action="Index">
-                    <i class="bi bi-card-checklist"></i> Mis solicitudes
+                @foreach (var a in areasTicket)
+                {
+                    <a class="@(controlador == "Tickets" && accion == "Create" && areaActual == a.Id.ToString() ? "active" : "")"
+                       asp-controller="Tickets" asp-action="Create" asp-route-area="@a.Id">
+                        <i class="bi @a.Icono"></i> @a.Nombre
+                    </a>
+                }
+                <a class="@(controlador == "Tickets" && !(accion == "Create" && areaActual != "") ? "active" : "")"
+                   asp-controller="Tickets" asp-action="Index">
+                    <i class="bi bi-ticket-perforated"></i> Mis tickets
                 </a>
 
                 @if (esCoordinador)

@@ -1,0 +1,29 @@
+@model List<AreaServicio>
+@{
+    ViewData["Title"] = "Nuevo ticket";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">
+            <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Mis tickets</a>
+        </div>
+        <h1>Nuevo ticket</h1>
+        <p>¿A qué área necesitas pedirle algo?</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var a in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <a class="stat-card h-100" asp-action="Create" asp-route-area="@a.Id">
+                <span class="stat-icon bg-soft-primary"><i class="bi @a.Icono"></i></span>
+                <div>
+                    <div class="fw-semibold">@a.Nombre</div>
+                    <div class="stat-label">@a.Descripcion</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

@@ -22,7 +22,9 @@ CCIC, y correrlas en cada cambio antes de que llegue a Azure.
 
 - **Proyecto:** `tests/Expocentro.Web.Tests`
 - **Archivos:** `tests/Expocentro.Web.Tests/DisponibilidadServiceTests.cs` (10 pruebas) y
-  `tests/Expocentro.Web.Tests/ValidadorArchivosTests.cs` (10 pruebas), 20 en total
+  `tests/Expocentro.Web.Tests/ValidadorArchivosTests.cs` (10 pruebas),
+  `tests/Expocentro.Web.Tests/TicketsModeloTests.cs` (5 pruebas) y
+  `tests/Expocentro.Web.Tests/TicketServiceTests.cs` (10 pruebas), 35 en total
 - **Herramientas:** xUnit y EF Core InMemory. Cada prueba crea su propia base en memoria con los
   salones y estados iniciales reales del sistema (los mismos `HasData` de `ApplicationDbContext`),
   así que no necesita PostgreSQL ni conexión a Azure.
@@ -44,6 +46,12 @@ En `ValidadorArchivosTests` se prueban los archivos adjuntos: se acepta un PDF, 
 se rechaza lo que pasa de 5 MB, un archivo vacío, una extensión no permitida, un ejecutable
 renombrado a `.pdf` y un PNG con extensión `.jpg`. También se prueba cómo se sanean y recortan los
 nombres.
+
+En `TicketServiceTests` se prueban los tickets:
+- el código correlativo por área y año (`TI-2026-0001`);
+- el historial y las fechas de resolución y cierre al cambiar de estado;
+- quién ve cada ticket. El solicitante ve solo los suyos y el agente solo los de su área; un agente
+  inactivo ya no ve nada y el Administrador ve todos.
 
 Para comprobar que las pruebas detectan errores reales, se desactivó a propósito la regla de
 salones combinados en el código: la prueba correspondiente falló y se restauró el código.

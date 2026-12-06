@@ -1,0 +1,99 @@
+@model MisTicketsViewModel
+@{
+    ViewData["Title"] = "Mis tickets";
+
+    int Contar(params string[] estados) => estados.Sum(e => Model.Conteos.GetValueOrDefault(e));
+
+    var pestanas = new (string Valor, string Texto, int Total)[]
+    {
+        ("abiertos", "Abiertos", Contar(TicketEstados.Abiertos)),
+        ("resueltos", "Resueltos", Contar(TicketEstados.Resuelto)),
+        ("cerrados", "Cerrados / cancelados", Contar(TicketEstados.Finales)),
+        ("todos", "Todos", Model.Conteos.Values.Sum())
+    };
+
+    var ahora = DateTimeOffset.UtcNow;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Mis tickets</h1>
+        <p>Lo que has pedido a TI, Marketing y Servicios Generales, y en qué va.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Nuevo ticket
+    </a>
+</div>
+
+<partial name="_Alertas" />
+
+<div class="ex-tabs">
+    @foreach (var p in pestanas)
+    {
+        <a class="@(p.Valor == Model.Vista ? "active" : "")" asp-action="Index" asp-route-vista="@p.Valor">
+            @p.Texto <span class="text-muted small">(@p.Total)</span>
+        </a>
+    }
+</div>
+
+<section class="ex-card">
+    @if (Model.Tickets.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-ex">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Área</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Atiende</th>
+                        <th>Creado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Tickets)
+                    {
+                        var vencido = TicketEstados.Abiertos.Contains(t.Estado) && t.FechaLimite < ahora;
+                        <tr data-href="@Url.Action("Details", new { id = t.Id })">
+                            <td>
+                                <div class="fw-semibold">@t.Titulo</div>
+                                <div class="small text-muted">@t.Codigo</div>
+                            </td>
+                            <td>
+                                <div><i class="bi @t.AreaIcono me-1"></i>@t.Area</div>
+                                <div class="small text-muted">@t.Categoria</div>
+                            </td>
+                            <td><span class="estado @TicketEstados.ClasePrioridad(t.Prioridad)">@t.Prioridad</span></td>
+                            <td>
+                                <partial name="_TicketEstado" model="t.Estado" />
+                                @if (vencido)
+                                {
+                                    <div class="small text-danger mt-1"><i class="bi bi-alarm"></i> Fuera de tiempo</div>
+                                }
+                            </td>
+                            <td>@(t.Asignado ?? "Sin asignar")</td>
+                            <td class="text-nowrap">@Fechas.ALocal(t.FechaCreacion).ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="vacio">
+            <i class="bi bi-ticket-perforated"></i>
+            <h3>No hay tickets en esta vista</h3>
+            <p>Cuando pidas algo a un área aparecerá aquí con su estado.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                @foreach (var a in Model.Areas)
+                {
+                    <a asp-action="Create" asp-route-area="@a.Id" class="btn btn-light">
+                        <i class="bi @a.Icono me-1"></i> @a.Nombre
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</section>
