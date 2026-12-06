@@ -69,4 +69,8 @@ public class SolicitudEvento
 
     public ICollection<HistorialEstadoSolicitud> HistorialEstados { get; set; }
     = new List<HistorialEstadoSolicitud>();
+
+    /// <summary>Tickets ligados a este evento (arte, soporte técnico, montaje…).</summary>
+    public ICollection<Ticket> Tickets { get; set; }
+    = new List<Ticket>();
 }
