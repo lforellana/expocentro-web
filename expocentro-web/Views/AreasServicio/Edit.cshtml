@@ -1,0 +1,123 @@
+@model AreaServicioEditViewModel
+@{
+    ViewData["Title"] = Model.Nombre;
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker"><a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Áreas de servicio</a></div>
+        <h1>@Model.Nombre</h1>
+        <p>Los tickets del área llevan el código <strong>@Model.Prefijo-AAAA-0001</strong>.</p>
+    </div>
+</div>
+
+<partial name="_Alertas" />
+
+<div class="row g-4">
+    <div class="col-xl-5">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="ex-card ex-card-body">
+            <h2 class="ex-section-title"><i class="bi bi-gear"></i> Datos del área</h2>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CorreoNotificacion" class="form-label"></label>
+                <input asp-for="CorreoNotificacion" class="form-control" placeholder="soporte@ccichonduras.org" />
+                <div class="form-text">Buzón compartido del área. Si se deja vacío, se avisa a cada agente.</div>
+                <span asp-validation-for="CorreoNotificacion" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+                <input asp-for="Activo" class="form-check-input" role="switch" />
+                <label asp-for="Activo" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+    </div>
+
+    <div class="col-xl-7">
+        <section class="ex-card">
+            <div class="ex-card-header">
+                <h2><i class="bi bi-people text-primary me-2"></i>Agentes</h2>
+                <span class="text-muted small">@Model.Agentes.Count</span>
+            </div>
+            <div class="ex-card-body">
+                <p class="small text-muted">
+                    Los agentes ven y atienden los tickets del área. El <strong>responsable</strong> además asigna
+                    tickets a otros agentes; un agente solo puede tomar los que están sin asignar.
+                </p>
+
+                @if (!Model.Agentes.Any())
+                {
+                    <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i> El área no tiene agentes: nadie verá sus tickets.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var a in Model.Agentes)
+                        {
+                            <li class="list-group-item d-flex align-items-center gap-2 px-0">
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">
+                                        @a.Usuario.Nombre
+                                        @if (a.EsResponsable)
+                                        {
+                                            <span class="estado estado-aprobada ms-1"><i class="bi bi-star"></i> Responsable</span>
+                                        }
+                                    </div>
+                                    <div class="small text-muted">@a.Usuario.Correo · @a.Usuario.Departamento.Nombre</div>
+                                </div>
+                                <form asp-action="CambiarResponsable" asp-route-agenteId="@a.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-light" title="@(a.EsResponsable ? "Quitar como responsable" : "Hacer responsable")">
+                                        <i class="bi @(a.EsResponsable ? "bi-star-fill text-warning" : "bi-star")"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="QuitarAgente" asp-route-agenteId="@a.Id" method="post"
+                                      data-confirmar="¿Quitar a @a.Usuario.Nombre del área?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Quitar del área"><i class="bi bi-person-dash"></i></button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <form asp-action="AgregarAgente" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-center">
+                    <div class="col-md-7">
+                        <select name="usuarioId" class="form-select form-select-sm" aria-label="Usuario" required>
+                            <option value="">Agregar agente…</option>
+                            @foreach (var c in Model.Candidatos)
+                            {
+                                <option value="@c.Value">@c.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="esResponsable" value="true" id="esResponsable" />
+                            <label class="form-check-label small" for="esResponsable">Responsable</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-person-plus"></i> Agregar</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

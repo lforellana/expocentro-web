@@ -64,5 +64,5 @@ Agregar a la misma aplicación un **módulo de tickets genérico**, compartido p
   va en sus propios archivos (por ejemplo, `Models/Tickets/` y `ApplicationDbContext.Tickets.cs`).
 - Las áreas todavía no tienen buzón compartido. Mientras no lo tengan, los avisos de tickets nuevos
   irán a los agentes del área (`CorreoNotificacion` vacío).
-- Hay que dar de alta a los agentes de cada área desde la pantalla de Usuarios antes de usar el
-  módulo.
+- Hay que dar de alta a los agentes de cada área en *Administración → Áreas de servicio* antes de
+  usar el módulo. Mientras un área no tenga agentes, solo el Administrador ve sus tickets.

@@ -1,0 +1,54 @@
+@model List<AreaServicio>
+@{
+    ViewData["Title"] = "Áreas de servicio";
+    var abiertos = ViewData["Abiertos"] as Dictionary<int, int> ?? new();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Áreas de servicio</h1>
+        <p>Áreas que reciben tickets, quién los atiende y a qué buzón se avisa.</p>
+    </div>
+</div>
+
+<partial name="_Alertas" />
+
+<section class="ex-card">
+    <div class="table-responsive">
+        <table class="table table-ex">
+            <thead>
+                <tr>
+                    <th>Área</th>
+                    <th>Agentes</th>
+                    <th>Buzón de avisos</th>
+                    <th class="text-end">Abiertos</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr data-href="@Url.Action("Edit", new { id = a.Id })">
+                        <td>
+                            <div class="fw-semibold"><i class="bi @a.Icono me-1"></i>@a.Nombre</div>
+                            <div class="small text-muted">Prefijo @a.Prefijo @(a.Activo ? "" : "· inactiva")</div>
+                        </td>
+                        <td>
+                            @if (a.Agentes.Any())
+                            {
+                                @string.Join(", ", a.Agentes.OrderByDescending(x => x.EsResponsable).Select(x => x.Usuario.Nombre + (x.EsResponsable ? " (resp.)" : "")))
+                            }
+                            else
+                            {
+                                <span class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Sin agentes</span>
+                            }
+                        </td>
+                        <td>@(a.CorreoNotificacion ?? "— se avisa a los agentes")</td>
+                        <td class="text-end">@abiertos.GetValueOrDefault(a.Id)</td>
+                        <td class="text-end"><a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-light">Editar</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

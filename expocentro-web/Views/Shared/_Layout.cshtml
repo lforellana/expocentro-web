@@ -31,6 +31,18 @@
         : new();
     var areaActual = Context.Request.Query["area"].ToString();
 
+    // Agentes de un área (o Administrador): bandeja de tickets con los que esperan ser tomados
+    var areasAgente = autenticado
+        ? await Db.AgentesArea.Where(x => x.UsuarioId == User.ObtenerUsuarioId() && x.Activo)
+            .Select(x => x.AreaServicioId).ToListAsync()
+        : new List<int>();
+    var esAgente = esAdmin || areasAgente.Count > 0;
+    var ticketsSinAsignar = esAgente
+        ? await Db.Tickets.CountAsync(x => x.AsignadoUsuarioId == null
+            && TicketEstados.Abiertos.Contains(x.EstadoTicket.Nombre)
+            && (esAdmin || areasAgente.Contains(x.CategoriaTicket.AreaServicioId)))
+        : 0;
+
     var rolTexto = esAdmin ? "Administrador" : esCoordinador ? "Coordinación" : "Solicitante";
 }
 <html lang="es">
@@ -77,10 +89,22 @@
                         <i class="bi @a.Icono"></i> @a.Nombre
                     </a>
                 }
-                <a class="@(controlador == "Tickets" && !(accion == "Create" && areaActual != "") ? "active" : "")"
+                <a class="@(controlador == "Tickets" && accion != "Bandeja" && !(accion == "Create" && areaActual != "") ? "active" : "")"
                    asp-controller="Tickets" asp-action="Index">
                     <i class="bi bi-ticket-perforated"></i> Mis tickets
                 </a>
+
+                @if (esAgente)
+                {
+                    <div class="app-nav-title">Mi área</div>
+                    <a class="@Activo("Tickets", "Bandeja")" asp-controller="Tickets" asp-action="Bandeja">
+                        <i class="bi bi-inboxes"></i> Bandeja de tickets
+                        @if (ticketsSinAsignar > 0)
+                        {
+                            <span class="nav-count">@ticketsSinAsignar</span>
+                        }
+                    </a>
+                }
 
                 @if (esCoordinador)
                 {
@@ -105,6 +129,9 @@
                     </a>
                     <a class="@Activo("Salones")" asp-controller="Salones" asp-action="Index">
                         <i class="bi bi-door-open"></i> Salones
+                    </a>
+                    <a class="@Activo("AreasServicio")" asp-controller="AreasServicio" asp-action="Index">
+                        <i class="bi bi-diagram-3"></i> Áreas de servicio
                     </a>
                     <a class="@Activo("Auditoria")" asp-controller="Auditoria" asp-action="Index">
                         <i class="bi bi-journal-text"></i> Auditoría

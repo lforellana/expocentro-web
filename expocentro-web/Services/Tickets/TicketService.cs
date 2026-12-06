@@ -92,5 +92,25 @@ public class TicketService
             || areas.Contains(x.CategoriaTicket.AreaServicioId));
     }
 
+    /// <summary>
+    /// Regla de asignación: el responsable del área (o un Administrador)
+    /// asigna a cualquier agente; un agente solo puede tomar un ticket sin
+    /// asignar para sí mismo.
+    /// </summary>
+    public static bool PuedeAsignar(bool esResponsable, int? asignadoActual, int usuarioActual, int destino) =>
+        esResponsable || (destino == usuarioActual && asignadoActual == null);
+
+    /// <summary>Agente activo del área (o Administrador, que atiende todas).</summary>
+    public async Task<bool> EsAgenteAsync(ClaimsPrincipal usuario, int areaId) =>
+        usuario.EsAdministrador()
+        || await _context.AgentesArea.AnyAsync(x =>
+            x.AreaServicioId == areaId && x.UsuarioId == usuario.ObtenerUsuarioId() && x.Activo);
+
+    /// <summary>Responsable activo del área (o Administrador): asigna tickets a otros.</summary>
+    public async Task<bool> EsResponsableAsync(ClaimsPrincipal usuario, int areaId) =>
+        usuario.EsAdministrador()
+        || await _context.AgentesArea.AnyAsync(x =>
+            x.AreaServicioId == areaId && x.UsuarioId == usuario.ObtenerUsuarioId() && x.Activo && x.EsResponsable);
+
     public static string Ref(Ticket ticket) => $"{ticket.Codigo} «{ticket.Titulo}»";
 }

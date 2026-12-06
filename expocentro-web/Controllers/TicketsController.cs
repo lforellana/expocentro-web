@@ -203,7 +203,7 @@ public class TicketsController : Controller
             return NotFound();
 
         var esSolicitante = ticket.SolicitanteUsuarioId == UsuarioId;
-        var esAgente = await EsAgenteAsync(ticket.CategoriaTicket.AreaServicioId);
+        var esAgente = await _tickets.EsAgenteAsync(User, ticket.CategoriaTicket.AreaServicioId);
         var estado = ticket.EstadoTicket.Nombre;
         var abierto = !TicketEstados.EsFinal(estado);
 
@@ -237,6 +237,24 @@ public class TicketsController : Controller
 
         model.PuedeSubir = model.PuedeSubir && model.Adjuntos.Count < ValidadorArchivos.MaximoPorSolicitud;
 
+        // El solicitante confirma la solución o reabre
+        model.PuedeConfirmar = esSolicitante && estado == TicketEstados.Resuelto;
+
+        if (esAgente)
+        {
+            var areaId = ticket.CategoriaTicket.AreaServicioId;
+
+            model.EsResponsable = await _tickets.EsResponsableAsync(User, areaId);
+            model.EstadosSiguientes = TicketEstados.SiguientesParaAgente(estado);
+            model.Prioridades = await _context.PrioridadesTicket.AsNoTracking()
+                .Where(x => x.Activo).OrderBy(x => x.Orden).ToListAsync();
+            model.Agentes = await _context.AgentesArea
+                .Where(x => x.AreaServicioId == areaId && x.Activo && x.Usuario.Activo)
+                .OrderBy(x => x.Usuario.Nombre)
+                .Select(x => new SelectListItem(x.Usuario.Nombre, x.UsuarioId.ToString()))
+                .ToListAsync();
+        }
+
         return View(model);
     }
 
@@ -265,7 +283,7 @@ public class TicketsController : Controller
             return Volver(id, error: "El comentario no puede pasar de 4000 caracteres.");
 
         // Solo los agentes del área pueden dejar notas internas
-        var esInterno = interno && await EsAgenteAsync(ticket.CategoriaTicket.AreaServicioId);
+        var esInterno = interno && await _tickets.EsAgenteAsync(User, ticket.CategoriaTicket.AreaServicioId);
 
         _context.ComentariosTicket.Add(new ComentarioTicket
         {
@@ -281,9 +299,19 @@ public class TicketsController : Controller
             $"{(esInterno ? "Nota interna" : "Comentario")} en el ticket {TicketService.Ref(ticket)}.",
             "Ticket", ticket.Id);
 
+        // "En espera" aguarda al solicitante: al responder, el ticket vuelve a trabajarse
+        var reactivado = ticket.SolicitanteUsuarioId == UsuarioId
+            && ticket.EstadoTicket.Nombre == TicketEstados.EnEspera;
+
+        if (reactivado)
+        {
+            await _tickets.CambiarEstadoAsync(ticket, TicketEstados.EnProceso, UsuarioId, "El solicitante respondió.");
+        }
+
         await _context.SaveChangesAsync();
 
-        return Volver(id, mensaje: esInterno ? "Nota interna agregada." : "Comentario agregado.");
+        return Volver(id, mensaje: esInterno ? "Nota interna agregada."
+            : reactivado ? "Comentario agregado. El ticket volvió a En proceso." : "Comentario agregado.");
     }
 
     // ============================
@@ -400,7 +428,7 @@ public class TicketsController : Controller
 
         var ticket = adjunto.Ticket;
         var puede = !TicketEstados.EsFinal(ticket.EstadoTicket.Nombre)
-            && (adjunto.SubidoPorUsuarioId == UsuarioId || await EsAgenteAsync(ticket.CategoriaTicket.AreaServicioId));
+            && (adjunto.SubidoPorUsuarioId == UsuarioId || await _tickets.EsAgenteAsync(User, ticket.CategoriaTicket.AreaServicioId));
 
         if (!puede)
             return Volver(ticket.Id, error: "No puede eliminar este archivo.");
@@ -418,14 +446,268 @@ public class TicketsController : Controller
     }
 
     // ============================
+    // BANDEJA DE AGENTES
+    // ============================
+
+    public async Task<IActionResult> Bandeja(string vista = "sin-asignar", int? area = null, string? texto = null)
+    {
+        var esAdmin = User.EsAdministrador();
+        var misAreas = await _tickets.AreasDelAgenteAsync(UsuarioId);
+
+        if (!esAdmin && misAreas.Count == 0)
+            return Forbid();
+
+        var areas = await AreasActivas()
+            .Where(x => esAdmin || misAreas.Contains(x.Id))
+            .ToListAsync();
+
+        // Un área que no atiende se ignora (no se usa para ver tickets ajenos)
+        if (area != null && !areas.Any(x => x.Id == area))
+            area = null;
+
+        var idsAreas = area != null ? new List<int> { area.Value } : areas.Select(x => x.Id).ToList();
+
+        var base_ = _context.Tickets.Where(x => idsAreas.Contains(x.CategoriaTicket.AreaServicioId));
+
+        if (!string.IsNullOrWhiteSpace(texto))
+        {
+            var patron = $"%{texto.Trim()}%";
+            base_ = base_.Where(x =>
+                EF.Functions.ILike(x.Codigo, patron)
+                || EF.Functions.ILike(x.Titulo, patron)
+                || EF.Functions.ILike(x.SolicitanteUsuario.Nombre, patron));
+        }
+
+        var ahora = DateTimeOffset.UtcNow;
+
+        IQueryable<Ticket> Filtrar(string v) => v switch
+        {
+            "sin-asignar" => base_.Where(x => x.AsignadoUsuarioId == null && TicketEstados.Abiertos.Contains(x.EstadoTicket.Nombre)),
+            "mios" => base_.Where(x => x.AsignadoUsuarioId == UsuarioId && TicketEstados.Abiertos.Contains(x.EstadoTicket.Nombre)),
+            "abiertos" => base_.Where(x => TicketEstados.Abiertos.Contains(x.EstadoTicket.Nombre)),
+            "vencidos" => base_.Where(x => TicketEstados.Abiertos.Contains(x.EstadoTicket.Nombre) && x.FechaLimite < ahora),
+            "resueltos" => base_.Where(x => x.EstadoTicket.Nombre == TicketEstados.Resuelto),
+            "cerrados" => base_.Where(x => TicketEstados.Finales.Contains(x.EstadoTicket.Nombre)),
+            _ => base_.Where(x => false)
+        };
+
+        if (!BandejaTicketsViewModel.Vistas.Any(x => x.Clave == vista))
+            vista = "sin-asignar";
+
+        var conteos = new Dictionary<string, int>();
+        foreach (var (clave, _) in BandejaTicketsViewModel.Vistas)
+            conteos[clave] = await Filtrar(clave).CountAsync();
+
+        var filtrados = Filtrar(vista);
+
+        // Pendientes: primero lo que vence antes; cerrados: lo más reciente
+        filtrados = vista is "resueltos" or "cerrados"
+            ? filtrados.OrderByDescending(x => x.FechaCreacion)
+            : filtrados.OrderBy(x => x.FechaLimite);
+
+        var model = new BandejaTicketsViewModel
+        {
+            Vista = vista,
+            AreaId = area,
+            Texto = texto,
+            Areas = areas,
+            Conteos = conteos,
+            Tickets = await filtrados.Select(Fila).Take(200).ToListAsync()
+        };
+
+        return View(model);
+    }
+
+    // ============================
+    // GESTIÓN (agentes del área)
+    // ============================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Asignar(int id, int usuarioId)
+    {
+        var ticket = await TicketVisibleAsync(id);
+
+        if (ticket == null)
+            return NotFound();
+
+        var areaId = ticket.CategoriaTicket.AreaServicioId;
+
+        if (!await _tickets.EsAgenteAsync(User, areaId))
+            return NotFound();
+
+        if (TicketEstados.EsFinal(ticket.EstadoTicket.Nombre))
+            return Volver(id, error: "El ticket está cerrado.");
+
+        var esResponsable = await _tickets.EsResponsableAsync(User, areaId);
+
+        if (!TicketService.PuedeAsignar(esResponsable, ticket.AsignadoUsuarioId, UsuarioId, usuarioId))
+            return Volver(id, error: "Solo el responsable del área puede asignar o reasignar a otra persona.");
+
+        // Solo se asigna a agentes activos del área
+        var destino = await _context.AgentesArea
+            .Where(x => x.AreaServicioId == areaId && x.UsuarioId == usuarioId && x.Activo && x.Usuario.Activo)
+            .Select(x => x.Usuario)
+            .FirstOrDefaultAsync();
+
+        if (destino == null)
+            return Volver(id, error: "La persona elegida no es agente activo del área.");
+
+        if (ticket.AsignadoUsuarioId == destino.Id)
+            return Volver(id, error: $"El ticket ya está asignado a {destino.Nombre}.");
+
+        var anterior = ticket.AsignadoUsuarioId == null
+            ? null
+            : await _context.Usuarios.Where(x => x.Id == ticket.AsignadoUsuarioId).Select(x => x.Nombre).FirstAsync();
+
+        ticket.AsignadoUsuarioId = destino.Id;
+
+        if (ticket.EstadoTicket.Nombre == TicketEstados.Nuevo)
+        {
+            await _tickets.CambiarEstadoAsync(ticket, TicketEstados.Asignado, UsuarioId, $"Asignado a {destino.Nombre}.");
+        }
+
+        _auditoria.Registrar(
+            AccionesAuditoria.TicketAsignar,
+            $"Ticket {TicketService.Ref(ticket)} asignado a {destino.Nombre}.",
+            "Ticket", ticket.Id,
+            anterior == null ? null : $"Antes: {anterior}");
+
+        await _context.SaveChangesAsync();
+
+        return Volver(id, mensaje: destino.Id == UsuarioId ? "Tomaste el ticket." : $"Ticket asignado a {destino.Nombre}.");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarEstado(int id, string estado, string? comentario)
+    {
+        var ticket = await TicketVisibleAsync(id);
+
+        if (ticket == null || !await _tickets.EsAgenteAsync(User, ticket.CategoriaTicket.AreaServicioId))
+            return NotFound();
+
+        var actual = ticket.EstadoTicket.Nombre;
+
+        if (!TicketEstados.SiguientesParaAgente(actual).Contains(estado))
+            return Volver(id, error: $"Un ticket {actual.ToLower()} no puede pasar a {estado.ToLower()}.");
+
+        comentario = Recortar(comentario, 500);
+
+        if (TicketEstados.RequiereComentario(estado) && comentario == null)
+        {
+            return Volver(id, error: estado switch
+            {
+                TicketEstados.Resuelto => "Describa la solución para el solicitante.",
+                TicketEstados.EnEspera => "Indique qué información o qué se está esperando.",
+                _ => "Indique el motivo de la cancelación."
+            });
+        }
+
+        // Quien trabaja un ticket sin asignar se lo queda
+        if (ticket.AsignadoUsuarioId == null && estado != TicketEstados.Cancelado)
+            ticket.AsignadoUsuarioId = UsuarioId;
+
+        await _tickets.CambiarEstadoAsync(ticket, estado, UsuarioId, comentario);
+
+        _auditoria.Registrar(
+            AccionesAuditoria.TicketEstado,
+            $"Ticket {TicketService.Ref(ticket)}: {actual} → {estado}.",
+            "Ticket", ticket.Id,
+            comentario);
+
+        await _context.SaveChangesAsync();
+
+        return Volver(id, mensaje: $"El ticket pasó a {estado}.");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarPrioridad(int id, int prioridadId)
+    {
+        var ticket = await TicketVisibleAsync(id);
+
+        if (ticket == null || !await _tickets.EsAgenteAsync(User, ticket.CategoriaTicket.AreaServicioId))
+            return NotFound();
+
+        if (TicketEstados.EsFinal(ticket.EstadoTicket.Nombre))
+            return Volver(id, error: "El ticket está cerrado.");
+
+        var nueva = await _context.PrioridadesTicket.FirstOrDefaultAsync(x => x.Id == prioridadId && x.Activo);
+
+        if (nueva == null || nueva.Id == ticket.PrioridadTicketId)
+            return Volver(id, error: "Seleccione una prioridad distinta.");
+
+        var anterior = await _context.PrioridadesTicket.Where(x => x.Id == ticket.PrioridadTicketId).Select(x => x.Nombre).FirstAsync();
+
+        // La fecha límite se recalcula desde la creación con el nuevo tiempo de respuesta
+        ticket.PrioridadTicketId = nueva.Id;
+        ticket.FechaLimite = ticket.FechaCreacion.AddHours(nueva.HorasRespuesta);
+
+        _auditoria.Registrar(
+            AccionesAuditoria.TicketPrioridad,
+            $"Ticket {TicketService.Ref(ticket)}: prioridad {anterior} → {nueva.Nombre}.",
+            "Ticket", ticket.Id);
+
+        await _context.SaveChangesAsync();
+
+        return Volver(id, mensaje: $"Prioridad cambiada a {nueva.Nombre}.");
+    }
+
+    // ============================
+    // CONFIRMAR O REABRIR (solicitante)
+    // ============================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Confirmar(int id, bool resuelto, string? comentario)
+    {
+        var ticket = await _context.Tickets
+            .Include(x => x.EstadoTicket)
+            .FirstOrDefaultAsync(x => x.Id == id && x.SolicitanteUsuarioId == UsuarioId);
+
+        if (ticket == null)
+            return NotFound();
+
+        if (ticket.EstadoTicket.Nombre != TicketEstados.Resuelto)
+            return Volver(id, error: "El ticket no está marcado como resuelto.");
+
+        comentario = Recortar(comentario, 500);
+
+        if (!resuelto && comentario == null)
+            return Volver(id, error: "Cuéntele al área qué sigue pendiente.");
+
+        var nuevo = resuelto ? TicketEstados.Cerrado : TicketEstados.EnProceso;
+
+        await _tickets.CambiarEstadoAsync(ticket, nuevo, UsuarioId,
+            comentario ?? (resuelto ? "El solicitante confirmó la solución." : null));
+
+        _auditoria.Registrar(
+            AccionesAuditoria.TicketEstado,
+            $"Ticket {TicketService.Ref(ticket)}: {(resuelto ? "solución confirmada por el solicitante" : "reabierto por el solicitante")}.",
+            "Ticket", ticket.Id,
+            comentario);
+
+        await _context.SaveChangesAsync();
+
+        return Volver(id, mensaje: resuelto ? "¡Gracias! El ticket quedó cerrado." : "El ticket se reabrió y volvió al área.");
+    }
+
+    // ============================
     // AUXILIARES
     // ============================
+
+    private static string? Recortar(string? texto, int largo)
+    {
+        texto = texto?.Trim();
+        return string.IsNullOrEmpty(texto) ? null : texto[..Math.Min(largo, texto.Length)];
+    }
 
     private static readonly System.Linq.Expressions.Expression<Func<Ticket, TicketFila>> Fila = x =>
         new TicketFila(
             x.Id, x.Codigo, x.Titulo,
             x.CategoriaTicket.AreaServicio.Nombre, x.CategoriaTicket.AreaServicio.Icono,
-            x.CategoriaTicket.Nombre, x.PrioridadTicket.Nombre, x.EstadoTicket.Nombre,
+            x.CategoriaTicket.Nombre, x.SolicitanteUsuario.Nombre, x.PrioridadTicket.Nombre, x.EstadoTicket.Nombre,
             x.AsignadoUsuario != null ? x.AsignadoUsuario.Nombre : null,
             x.FechaCreacion, x.FechaLimite);
 
@@ -442,11 +724,6 @@ public class TicketsController : Controller
             .Include(x => x.CategoriaTicket)
             .FirstOrDefaultAsync(x => x.Id == id);
     }
-
-    /// <summary>Agente activo del área o Administrador.</summary>
-    private async Task<bool> EsAgenteAsync(int areaId) =>
-        User.EsAdministrador()
-        || await _context.AgentesArea.AnyAsync(x => x.AreaServicioId == areaId && x.UsuarioId == UsuarioId && x.Activo);
 
     private AdjuntoTicket NuevoAdjunto(ArchivoSubido archivo, DateTimeOffset fecha) => new()
     {

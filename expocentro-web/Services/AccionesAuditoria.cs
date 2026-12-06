@@ -36,6 +36,12 @@ public static class AccionesAuditoria
     public const string TicketCancelar = "Ticket.Cancelar";
     public const string TicketAdjuntoSubir = "Ticket.AdjuntoSubir";
     public const string TicketAdjuntoEliminar = "Ticket.AdjuntoEliminar";
+    public const string TicketAsignar = "Ticket.Asignar";
+    public const string TicketEstado = "Ticket.Estado";
+    public const string TicketPrioridad = "Ticket.Prioridad";
+
+    public const string AreaEditar = "Area.Editar";
+    public const string AreaAgente = "Area.Agente";
 
     public const string SalonCrear = "Salon.Crear";
     public const string SalonEditar = "Salon.Editar";
@@ -67,6 +73,11 @@ public static class AccionesAuditoria
             [TicketCancelar] = "Ticket cancelado",
             [TicketAdjuntoSubir] = "Archivo adjuntado a ticket",
             [TicketAdjuntoEliminar] = "Archivo eliminado de ticket",
+            [TicketAsignar] = "Ticket asignado",
+            [TicketEstado] = "Cambio de estado de ticket",
+            [TicketPrioridad] = "Cambio de prioridad de ticket",
+            [AreaEditar] = "Área de servicio modificada",
+            [AreaAgente] = "Agentes de área modificados",
             [SalonCrear] = "Salón creado",
             [SalonEditar] = "Salón modificado"
         };
@@ -81,6 +92,7 @@ public static class AccionesAuditoria
             ["EventoExterno"] = "Eventos externos",
             ["Adjunto"] = "Archivos adjuntos",
             ["Ticket"] = "Tickets",
+            ["Area"] = "Áreas de servicio",
             ["Usuario"] = "Usuarios",
             ["Salon"] = "Salones"
         };
