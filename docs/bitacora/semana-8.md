@@ -1,0 +1,11 @@
+- Revisión de seguridad frente a 5 amenazas OWASP (control de acceso, inyección, datos sensibles, configuración insegura y componentes vulnerables), documentada en docs/seguridad.md.
+- Cabeceras de seguridad en todas las respuestas: Content-Security-Policy con nonce para scripts en línea, X-Content-Type-Options, X-Frame-Options, Referrer-Policy y Permissions-Policy.
+- Se ocultan las cabeceras Server y X-Powered-By (Kestrel y web.config para IIS en Azure).
+- FullCalendar y Bootstrap Icons se cargan desde el CDN con integrity (SHA-384).
+- Bitácora de auditoría: tabla RegistrosAuditoria con quién hizo qué y cuándo, el detalle de cambios (antes → después) y la IP.
+- Se auditan sesiones, accesos denegados, solicitudes, acciones de Coordinación, eventos externos, usuarios y salones.
+- Trigger en PostgreSQL que impide modificar o borrar registros de auditoría.
+- Pantalla Administración → Auditoría (solo administradores) con filtros, paginación e historial por registro.
+- Migración AgregarAuditoria aplicada en Azure antes del despliegue.
+- Documentación: docs/auditoria.md y la nueva fila de auditoría en docs/permisos.md.
+- Pruebas en Azure: cabeceras verificadas en el navegador y registro de auditoría funcionando.
