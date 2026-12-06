@@ -64,6 +64,9 @@ public class SolicitudEvento
 
     public AlimentacionEvento? Alimentacion { get; set; }
 
+    public ICollection<AdjuntoSolicitud> Adjuntos { get; set; }
+    = new List<AdjuntoSolicitud>();
+
     public ICollection<HistorialEstadoSolicitud> HistorialEstados { get; set; }
     = new List<HistorialEstadoSolicitud>();
 }

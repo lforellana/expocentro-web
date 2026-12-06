@@ -28,6 +28,8 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Editar solicitud (datos, montaje, servicios, alimentación) | ❌ | 🔒 en Borrador | 🔒 en Borrador | 🔒 en Borrador |
 | Enviar solicitud a Coordinación | ❌ | 🔒 | 🔒 | 🔒 |
 | Ver detalle e historial de una solicitud | ❌ | 🔒 | ✅ todas | ✅ todas |
+| Subir y descargar archivos adjuntos de una solicitud | ❌ | 🔒 | ✅ todas | ✅ todas |
+| Eliminar un archivo adjunto | ❌ | 🔒 los que subió | ✅ | ✅ |
 | Cancelar solicitud | ❌ | 🔒 antes de que termine el evento | ✅ con motivo | ✅ con motivo |
 | Ver bandeja de Coordinación | ❌ | ❌ | ✅ | ✅ |
 | Tomar en revisión / aprobar / rechazar | ❌ | ❌ | ✅ | ✅ |
@@ -43,6 +45,9 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 - Solo se modifica una solicitud en estado **Borrador**. Después del envío, solo cambia de estado.
 - En el calendario, todos ven la ocupación de los salones, pero solo pueden abrir el detalle de
   sus propias solicitudes (Coordinación puede abrir todas).
+- Los adjuntos siguen la misma regla: si alguien pide un archivo de una solicitud ajena, recibe 404
+  (`AdjuntosController.PuedeAcceder`). En una solicitud cancelada o rechazada ya no se pueden subir
+  ni eliminar archivos.
 - Todo cambio de estado queda en `HistorialEstadosSolicitud` con el nombre de quien lo hizo.
 - Un administrador no puede quitarse a sí mismo el rol de administrador ni desactivarse.
 

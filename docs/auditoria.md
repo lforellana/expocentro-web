@@ -13,6 +13,7 @@ consulta en **Administración → Auditoría**.
 | Eventos externos | Registro y modificación |
 | Usuarios | Registro automático en el primer inicio de sesión, rol actualizado desde Entra ID, cambios hechos por un administrador |
 | Salones | Creación y modificación |
+| Archivos adjuntos | Archivo adjuntado (con tipo, tamaño y SHA-256) y archivo eliminado |
 
 Cada registro guarda:
 

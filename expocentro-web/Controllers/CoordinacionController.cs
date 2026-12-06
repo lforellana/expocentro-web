@@ -142,6 +142,8 @@ public class CoordinacionController : Controller
             return NotFound();
         }
 
+        ViewData["Adjuntos"] = await _context.AdjuntosAsync(solicitud.Id, solicitud.Estado.Nombre, User);
+
         ViewData["Disponibilidad"] = await _disponibilidad.VerificarAsync(
             solicitud.SalonId,
             solicitud.FechaHoraInicio,

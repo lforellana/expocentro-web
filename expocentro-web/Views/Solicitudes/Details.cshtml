@@ -57,6 +57,7 @@
 
         @{ ViewData["EnlacesEdicion"] = esBorrador; }
         <partial name="_DetalleEvento" model="Model" />
+        <partial name="_Adjuntos" model='ViewData["Adjuntos"]' />
     </div>
 
     <div class="col-xl-4">

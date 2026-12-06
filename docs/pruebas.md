@@ -21,7 +21,8 @@ CCIC, y correrlas en cada cambio antes de que llegue a Azure.
 ### 1. Pruebas automatizadas (xUnit)
 
 - **Proyecto:** `tests/Expocentro.Web.Tests`
-- **Archivo principal:** `tests/Expocentro.Web.Tests/DisponibilidadServiceTests.cs` (10 pruebas)
+- **Archivos:** `tests/Expocentro.Web.Tests/DisponibilidadServiceTests.cs` (10 pruebas) y
+  `tests/Expocentro.Web.Tests/ValidadorArchivosTests.cs` (10 pruebas), 20 en total
 - **Herramientas:** xUnit y EF Core InMemory. Cada prueba crea su propia base en memoria con los
   salones y estados iniciales reales del sistema (los mismos `HasData` de `ApplicationDbContext`),
   así que no necesita PostgreSQL ni conexión a Azure.
@@ -38,6 +39,11 @@ CCIC, y correrlas en cada cambio antes de que llegue a Azure.
 | Rechaza una cantidad de personas mayor que la capacidad del salón | Validación de aforo |
 | No valida el aforo si la capacidad del salón está por definir | Salones sin capacidad registrada |
 | Una solicitud no choca consigo misma al editarla | Editar no genera un falso conflicto |
+
+En `ValidadorArchivosTests` se prueban los archivos adjuntos: se acepta un PDF, PNG o JPG válido;
+se rechaza lo que pasa de 5 MB, un archivo vacío, una extensión no permitida, un ejecutable
+renombrado a `.pdf` y un PNG con extensión `.jpg`. También se prueba cómo se sanean y recortan los
+nombres.
 
 Para comprobar que las pruebas detectan errores reales, se desactivó a propósito la regla de
 salones combinados en el código: la prueba correspondiente falló y se restauró el código.
