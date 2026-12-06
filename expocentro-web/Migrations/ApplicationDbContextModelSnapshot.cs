@@ -74,6 +74,91 @@ namespace Expocentro.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Expocentro.Web.Models.AdjuntoTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("FechaSubida")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("NombreArchivo")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("SubidoPorUsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("TamanoBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubidoPorUsuarioId");
+
+                    b.HasIndex("TicketId");
+
+                    b.ToTable("AdjuntosTicket", t =>
+                        {
+                            t.HasCheckConstraint("CK_AdjuntosTicket_TamanoBytes", "\"TamanoBytes\" > 0 AND \"TamanoBytes\" <= 5242880");
+                        });
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.AgenteArea", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("AreaServicioId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("EsResponsable")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("FechaAsignacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("AreaServicioId", "UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("AgentesArea");
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.AlimentacionEvento", b =>
                 {
                     b.Property<int>("Id")
@@ -115,6 +200,301 @@ namespace Expocentro.Web.Migrations
                         .IsUnique();
 
                     b.ToTable("AlimentacionesEvento");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.AreaServicio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("CorreoNotificacion")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Icono")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Prefijo")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.HasIndex("Prefijo")
+                        .IsUnique();
+
+                    b.ToTable("AreasServicio");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activo = true,
+                            Descripcion = "Equipos, impresoras, accesos, correo, red y aplicaciones.",
+                            Icono = "bi-pc-display",
+                            Nombre = "Tecnología de la Información",
+                            Prefijo = "TI"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activo = true,
+                            Descripcion = "Diseño, redes sociales, material impreso, fotografía y video.",
+                            Icono = "bi-megaphone",
+                            Nombre = "Marketing",
+                            Prefijo = "MKT"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Activo = true,
+                            Descripcion = "Mantenimiento de instalaciones, limpieza, mobiliario y transporte.",
+                            Icono = "bi-tools",
+                            Nombre = "Servicios Generales y Mantenimiento",
+                            Prefijo = "SG"
+                        });
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.CategoriaTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("AreaServicioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaServicioId", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("CategoriasTicket");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Equipo de cómputo"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Impresoras"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Software y aplicaciones"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Accesos y contraseñas"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Correo y Microsoft 365"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Red e internet"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Soporte técnico para evento"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Activo = true,
+                            AreaServicioId = 1,
+                            Nombre = "Otro"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Diseño gráfico"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Redes sociales"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Material impreso"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Fotografía y video"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Publicación en sitio web"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Comunicado interno"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Activo = true,
+                            AreaServicioId = 2,
+                            Nombre = "Otro"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Electricidad"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Plomería"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Aire acondicionado"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Mobiliario"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Limpieza"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Transporte y mensajería"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Activo = true,
+                            AreaServicioId = 3,
+                            Nombre = "Otro"
+                        });
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.ComentarioTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("EsInterno")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TicketId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("ComentariosTicket");
                 });
 
             modelBuilder.Entity("Expocentro.Web.Models.Departamento", b =>
@@ -299,6 +679,102 @@ namespace Expocentro.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Expocentro.Web.Models.EstadoTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("EsFinal")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("EstadosTicket");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activo = true,
+                            Descripcion = "Recibido, sin asignar.",
+                            EsFinal = false,
+                            Nombre = "Nuevo",
+                            Orden = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activo = true,
+                            Descripcion = "Un agente del área lo tomó.",
+                            EsFinal = false,
+                            Nombre = "Asignado",
+                            Orden = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Activo = true,
+                            EsFinal = false,
+                            Nombre = "En proceso",
+                            Orden = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Activo = true,
+                            Descripcion = "Esperando información del solicitante o de un tercero.",
+                            EsFinal = false,
+                            Nombre = "En espera",
+                            Orden = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Activo = true,
+                            Descripcion = "El agente lo resolvió; el solicitante puede confirmar o reabrir.",
+                            EsFinal = false,
+                            Nombre = "Resuelto",
+                            Orden = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Activo = true,
+                            EsFinal = true,
+                            Nombre = "Cerrado",
+                            Orden = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Activo = true,
+                            EsFinal = true,
+                            Nombre = "Cancelado",
+                            Orden = 7
+                        });
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.HistorialEstadoSolicitud", b =>
                 {
                     b.Property<int>("Id")
@@ -330,6 +806,108 @@ namespace Expocentro.Web.Migrations
                     b.HasIndex("SolicitudEventoId");
 
                     b.ToTable("HistorialEstadosSolicitud");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.HistorialEstadoTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("EstadoTicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EstadoTicketId");
+
+                    b.HasIndex("TicketId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("HistorialEstadosTicket");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.PrioridadTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("HorasRespuesta")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("PrioridadesTicket", t =>
+                        {
+                            t.HasCheckConstraint("CK_PrioridadesTicket_HorasRespuesta", "\"HorasRespuesta\" > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activo = true,
+                            HorasRespuesta = 72,
+                            Nombre = "Baja",
+                            Orden = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activo = true,
+                            HorasRespuesta = 24,
+                            Nombre = "Media",
+                            Orden = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Activo = true,
+                            HorasRespuesta = 8,
+                            Nombre = "Alta",
+                            Orden = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Activo = true,
+                            HorasRespuesta = 2,
+                            Nombre = "Urgente",
+                            Orden = 4
+                        });
                 });
 
             modelBuilder.Entity("Expocentro.Web.Models.RegistroAuditoria", b =>
@@ -786,6 +1364,87 @@ namespace Expocentro.Web.Migrations
                     b.ToTable("SolicitudesServicio");
                 });
 
+            modelBuilder.Entity("Expocentro.Web.Models.Ticket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AsignadoUsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoriaTicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("DepartamentoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("EstadoTicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("FechaCierre")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("FechaLimite")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FechaResolucion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PrioridadTicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SolicitanteUsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SolicitudEventoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AsignadoUsuarioId");
+
+                    b.HasIndex("CategoriaTicketId");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("DepartamentoId");
+
+                    b.HasIndex("EstadoTicketId");
+
+                    b.HasIndex("PrioridadTicketId");
+
+                    b.HasIndex("SolicitanteUsuarioId");
+
+                    b.HasIndex("SolicitudEventoId");
+
+                    b.ToTable("Tickets", t =>
+                        {
+                            t.HasCheckConstraint("CK_Tickets_FechaLimite", "\"FechaLimite\" > \"FechaCreacion\"");
+                        });
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.TipoMontaje", b =>
                 {
                     b.Property<int>("Id")
@@ -959,6 +1618,44 @@ namespace Expocentro.Web.Migrations
                     b.Navigation("SubidoPorUsuario");
                 });
 
+            modelBuilder.Entity("Expocentro.Web.Models.AdjuntoTicket", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.Usuario", "SubidoPorUsuario")
+                        .WithMany()
+                        .HasForeignKey("SubidoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Ticket", "Ticket")
+                        .WithMany("Adjuntos")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SubidoPorUsuario");
+
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.AgenteArea", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.AreaServicio", "AreaServicio")
+                        .WithMany("Agentes")
+                        .HasForeignKey("AreaServicioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AreaServicio");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.AlimentacionEvento", b =>
                 {
                     b.HasOne("Expocentro.Web.Models.SolicitudEvento", "SolicitudEvento")
@@ -968,6 +1665,36 @@ namespace Expocentro.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("SolicitudEvento");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.CategoriaTicket", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.AreaServicio", "AreaServicio")
+                        .WithMany("Categorias")
+                        .HasForeignKey("AreaServicioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AreaServicio");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.ComentarioTicket", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.Ticket", "Ticket")
+                        .WithMany("Comentarios")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Expocentro.Web.Models.HistorialEstadoSolicitud", b =>
@@ -987,6 +1714,33 @@ namespace Expocentro.Web.Migrations
                     b.Navigation("EstadoSolicitud");
 
                     b.Navigation("SolicitudEvento");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.HistorialEstadoTicket", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.EstadoTicket", "EstadoTicket")
+                        .WithMany()
+                        .HasForeignKey("EstadoTicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Ticket", "Ticket")
+                        .WithMany("HistorialEstados")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EstadoTicket");
+
+                    b.Navigation("Ticket");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Expocentro.Web.Models.RegistroAuditoria", b =>
@@ -1089,6 +1843,63 @@ namespace Expocentro.Web.Migrations
                     b.Navigation("SolicitudEvento");
                 });
 
+            modelBuilder.Entity("Expocentro.Web.Models.Ticket", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.Usuario", "AsignadoUsuario")
+                        .WithMany()
+                        .HasForeignKey("AsignadoUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Expocentro.Web.Models.CategoriaTicket", "CategoriaTicket")
+                        .WithMany()
+                        .HasForeignKey("CategoriaTicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Departamento", "Departamento")
+                        .WithMany()
+                        .HasForeignKey("DepartamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.EstadoTicket", "EstadoTicket")
+                        .WithMany()
+                        .HasForeignKey("EstadoTicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.PrioridadTicket", "PrioridadTicket")
+                        .WithMany()
+                        .HasForeignKey("PrioridadTicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Usuario", "SolicitanteUsuario")
+                        .WithMany()
+                        .HasForeignKey("SolicitanteUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.SolicitudEvento", "SolicitudEvento")
+                        .WithMany("Tickets")
+                        .HasForeignKey("SolicitudEventoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("AsignadoUsuario");
+
+                    b.Navigation("CategoriaTicket");
+
+                    b.Navigation("Departamento");
+
+                    b.Navigation("EstadoTicket");
+
+                    b.Navigation("PrioridadTicket");
+
+                    b.Navigation("SolicitanteUsuario");
+
+                    b.Navigation("SolicitudEvento");
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.Usuario", b =>
                 {
                     b.HasOne("Expocentro.Web.Models.Departamento", "Departamento")
@@ -1098,6 +1909,13 @@ namespace Expocentro.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Departamento");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.AreaServicio", b =>
+                {
+                    b.Navigation("Agentes");
+
+                    b.Navigation("Categorias");
                 });
 
             modelBuilder.Entity("Expocentro.Web.Models.Departamento", b =>
@@ -1126,6 +1944,17 @@ namespace Expocentro.Web.Migrations
                     b.Navigation("Montajes");
 
                     b.Navigation("Servicios");
+
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("Expocentro.Web.Models.Ticket", b =>
+                {
+                    b.Navigation("Adjuntos");
+
+                    b.Navigation("Comentarios");
+
+                    b.Navigation("HistorialEstados");
                 });
 
             modelBuilder.Entity("Expocentro.Web.Models.TipoMontaje", b =>

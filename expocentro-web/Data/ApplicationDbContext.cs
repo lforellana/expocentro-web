@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Expocentro.Web.Data;
 
-public class ApplicationDbContext : DbContext
+public partial class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options)
@@ -37,6 +37,16 @@ public DbSet<SolicitudServicio> SolicitudesServicio
     public DbSet<AdjuntoSolicitud> AdjuntosSolicitud
         => Set<AdjuntoSolicitud>();
 
+    // Tickets (TI, Marketing, Servicios Generales…)
+    public DbSet<AreaServicio> AreasServicio => Set<AreaServicio>();
+    public DbSet<CategoriaTicket> CategoriasTicket => Set<CategoriaTicket>();
+    public DbSet<PrioridadTicket> PrioridadesTicket => Set<PrioridadTicket>();
+    public DbSet<EstadoTicket> EstadosTicket => Set<EstadoTicket>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+    public DbSet<ComentarioTicket> ComentariosTicket => Set<ComentarioTicket>();
+    public DbSet<HistorialEstadoTicket> HistorialEstadosTicket => Set<HistorialEstadoTicket>();
+    public DbSet<AdjuntoTicket> AdjuntosTicket => Set<AdjuntoTicket>();
+    public DbSet<AgenteArea> AgentesArea => Set<AgenteArea>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -249,6 +259,8 @@ modelBuilder.Entity<HistorialEstadoSolicitud>()
                 .HasForeignKey(x => x.SalonPadreId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        ConfigurarTickets(modelBuilder);
 
         // ============================
         // DATOS INICIALES
