@@ -25,7 +25,9 @@
         AccionesAuditoria.SolicitudEnviar or AccionesAuditoria.CoordinacionRevisar
             or AccionesAuditoria.UsuarioRolEntra or AccionesAuditoria.UsuarioEditar => "estado-revision",
         AccionesAuditoria.SolicitudEditar or AccionesAuditoria.EventoExternoEditar
-            or AccionesAuditoria.SalonEditar => "estado-enviada",
+            or AccionesAuditoria.SalonEditar or AccionesAuditoria.AreaEditar or AccionesAuditoria.AreaAgente
+            or AccionesAuditoria.TicketPrioridad => "estado-enviada",
+        AccionesAuditoria.TicketAsignar or AccionesAuditoria.TicketEstado => "estado-revision",
         _ => "estado-borrador"
     };
 
@@ -35,6 +37,7 @@
         ("Usuario", int id) => Url.Action("Edit", "Usuarios", new { id }),
         ("Salon", int id) => Url.Action("Edit", "Salones", new { id }),
         ("Ticket", int id) => Url.Action("Details", "Tickets", new { id }),
+        ("Area", int id) => Url.Action("Edit", "AreasServicio", new { id }),
         _ => null
     };
 }

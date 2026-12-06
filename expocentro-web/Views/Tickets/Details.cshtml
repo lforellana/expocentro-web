@@ -18,7 +18,14 @@
 <div class="page-header">
     <div>
         <div class="page-kicker">
-            <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Mis tickets</a>
+            @if (Model.EsAgente && !Model.EsSolicitante)
+            {
+                <a asp-action="Bandeja" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Bandeja de tickets</a>
+            }
+            else
+            {
+                <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Mis tickets</a>
+            }
             · @t.Codigo
         </div>
         <h1>@t.Titulo</h1>
@@ -31,6 +38,39 @@
 
 <div class="row g-4">
     <div class="col-xl-8">
+
+        @if (Model.PuedeConfirmar)
+        {
+            var solucion = t.HistorialEstados
+                .Where(x => x.EstadoTicket.Nombre == TicketEstados.Resuelto)
+                .OrderByDescending(x => x.Fecha).FirstOrDefault();
+
+            <section class="ex-card ex-card-body mb-4 border-success">
+                <div class="d-flex gap-3 align-items-start">
+                    <span class="stat-icon bg-soft-success"><i class="bi bi-check-circle"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">El área marcó tu ticket como resuelto</div>
+                        @if (solucion?.Comentario != null)
+                        {
+                            <div class="small mt-1" style="white-space: pre-line">@solucion.Comentario</div>
+                            <div class="small text-muted">@solucion.Usuario.Nombre · @Fecha(solucion.Fecha)</div>
+                        }
+                        <form asp-action="Confirmar" asp-route-id="@t.Id" method="post" class="mt-3">
+                            <textarea class="form-control form-control-sm mb-2" name="comentario" rows="2" maxlength="500"
+                                      placeholder="Si algo sigue pendiente, cuéntale al área qué falta (obligatorio para reabrir)."></textarea>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" name="resuelto" value="true" class="btn btn-success">
+                                    <i class="bi bi-check2 me-1"></i> Sí, quedó resuelto
+                                </button>
+                                <button type="submit" name="resuelto" value="false" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i> No, reabrir
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        }
 
         <section class="ex-card mb-4">
             <div class="ex-card-header">
@@ -102,6 +142,82 @@
     </div>
 
     <div class="col-xl-4">
+
+        @if (Model.EsAgente && !TicketEstados.EsFinal(estado))
+        {
+            <section class="ex-card mb-4 border-primary" id="gestion">
+                <div class="ex-card-header">
+                    <h2><i class="bi bi-person-gear text-primary me-2"></i>Gestión</h2>
+                    @if (Model.EsResponsable)
+                    {
+                        <span class="small text-muted">Responsable</span>
+                    }
+                </div>
+                <div class="ex-card-body">
+
+                    @* Asignación *@
+                    <div class="mb-3">
+                        <div class="small text-muted mb-1">Atiende</div>
+                        @if (Model.EsResponsable && Model.Agentes.Any())
+                        {
+                            <form asp-action="Asignar" asp-route-id="@t.Id" method="post" class="input-group input-group-sm">
+                                <select name="usuarioId" class="form-select" aria-label="Asignar a">
+                                    @foreach (var a in Model.Agentes)
+                                    {
+                                        <option value="@a.Value" selected="@(a.Value == t.AsignadoUsuarioId?.ToString())">@a.Text</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary">Asignar</button>
+                            </form>
+                        }
+                        else if (t.AsignadoUsuarioId == null)
+                        {
+                            <form asp-action="Asignar" asp-route-id="@t.Id" method="post">
+                                <input type="hidden" name="usuarioId" value="@Model.UsuarioActualId" />
+                                <button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-hand-index me-1"></i> Tomar ticket</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="fw-semibold">@t.AsignadoUsuario!.Nombre</div>
+                        }
+                        @if (Model.EsResponsable && !Model.Agentes.Any())
+                        {
+                            <div class="small text-muted">El área no tiene agentes activos.</div>
+                        }
+                    </div>
+
+                    @* Estado *@
+                    @if (Model.EstadosSiguientes.Any())
+                    {
+                        <form asp-action="CambiarEstado" asp-route-id="@t.Id" method="post" class="mb-3">
+                            <label class="small text-muted mb-1" for="estadoNuevo">Cambiar estado</label>
+                            <select name="estado" id="estadoNuevo" class="form-select form-select-sm mb-2">
+                                @foreach (var e in Model.EstadosSiguientes)
+                                {
+                                    <option value="@e">@TicketEstados.Accion(e)</option>
+                                }
+                            </select>
+                            <textarea name="comentario" class="form-control form-control-sm mb-2" rows="2" maxlength="500"
+                                      placeholder="Solución, qué se espera o motivo (lo ve el solicitante)"></textarea>
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Aplicar</button>
+                        </form>
+                    }
+
+                    @* Prioridad *@
+                    <form asp-action="CambiarPrioridad" asp-route-id="@t.Id" method="post" class="input-group input-group-sm">
+                        <label class="input-group-text" for="prioridadNueva">Prioridad</label>
+                        <select name="prioridadId" id="prioridadNueva" class="form-select">
+                            @foreach (var p in Model.Prioridades)
+                            {
+                                <option value="@p.Id" selected="@(p.Id == t.PrioridadTicketId)">@p.Nombre (@p.HorasRespuesta h)</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-outline-secondary">Cambiar</button>
+                    </form>
+                </div>
+            </section>
+        }
 
         <section class="ex-card mb-4">
             <div class="ex-card-header">

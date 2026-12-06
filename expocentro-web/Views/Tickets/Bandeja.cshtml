@@ -1,0 +1,118 @@
+@model BandejaTicketsViewModel
+@{
+    ViewData["Title"] = "Bandeja de tickets";
+    var ahora = DateTimeOffset.UtcNow;
+    var hayFiltros = Model.AreaId.HasValue || !string.IsNullOrWhiteSpace(Model.Texto);
+
+    string UrlVista(string v) => Url.Action("Bandeja", new { vista = v, area = Model.AreaId, texto = Model.Texto })!;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Bandeja de tickets</h1>
+        <p>Tickets de @(Model.Areas.Count == 1 ? Model.Areas[0].Nombre : "las áreas que atiendes"): tómalos, trabájalos y resuélvelos.</p>
+    </div>
+</div>
+
+<partial name="_Alertas" />
+
+<div class="ex-tabs">
+    @foreach (var (clave, texto) in BandejaTicketsViewModel.Vistas)
+    {
+        <a class="@(clave == Model.Vista ? "active" : "")" href="@UrlVista(clave)">
+            @texto <span class="badge">@Model.Conteos.GetValueOrDefault(clave)</span>
+        </a>
+    }
+</div>
+
+<form method="get" asp-action="Bandeja" class="ex-card ex-card-body mb-3 py-3">
+    <input type="hidden" name="vista" value="@Model.Vista" />
+    <div class="row g-2 align-items-end">
+        <div class="col-lg-6">
+            <label class="form-label small" for="texto">Buscar</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input class="form-control" id="texto" name="texto" value="@Model.Texto" placeholder="Código, asunto o solicitante" />
+            </div>
+        </div>
+        @if (Model.Areas.Count > 1)
+        {
+            <div class="col-sm-8 col-lg-4">
+                <label class="form-label small" for="area">Área</label>
+                <select class="form-select" id="area" name="area">
+                    <option value="">Todas mis áreas</option>
+                    @foreach (var a in Model.Areas)
+                    {
+                        <option value="@a.Id" selected="@(a.Id == Model.AreaId)">@a.Nombre</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-sm-4 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+            @if (hayFiltros)
+            {
+                <a class="btn btn-light" asp-action="Bandeja" asp-route-vista="@Model.Vista" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="ex-card">
+    @if (Model.Tickets.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-ex">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Solicitante</th>
+                        <th>Categoría</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Atiende</th>
+                        <th>Fecha límite</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Tickets)
+                    {
+                        var vencido = TicketEstados.Abiertos.Contains(t.Estado) && t.FechaLimite < ahora;
+                        <tr data-href="@Url.Action("Details", new { id = t.Id })">
+                            <td>
+                                <div class="fw-semibold">@t.Titulo</div>
+                                <div class="small text-muted">@t.Codigo</div>
+                            </td>
+                            <td>@t.Solicitante</td>
+                            <td>
+                                <div>@t.Categoria</div>
+                                @if (Model.Areas.Count > 1)
+                                {
+                                    <div class="small text-muted"><i class="bi @t.AreaIcono me-1"></i>@t.Area</div>
+                                }
+                            </td>
+                            <td><span class="estado @TicketEstados.ClasePrioridad(t.Prioridad)">@t.Prioridad</span></td>
+                            <td><partial name="_TicketEstado" model="t.Estado" /></td>
+                            <td>@(t.Asignado ?? "—")</td>
+                            <td class="text-nowrap @(vencido ? "text-danger fw-semibold" : "")">
+                                @if (vencido)
+                                {
+                                    <i class="bi bi-alarm me-1"></i>
+                                }
+                                @Fechas.ALocal(t.FechaLimite).ToString("dd/MM hh:mm tt")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="vacio">
+            <i class="bi bi-check2-circle"></i>
+            <h3>Nada pendiente en esta vista</h3>
+            <p>Cuando lleguen tickets a tu área aparecerán aquí.</p>
+        </div>
+    }
+</section>

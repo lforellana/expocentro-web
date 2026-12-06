@@ -51,6 +51,7 @@ public record TicketFila(
     string Area,
     string AreaIcono,
     string Categoria,
+    string Solicitante,
     string Prioridad,
     string Estado,
     string? Asignado,
@@ -93,4 +94,76 @@ public class TicketDetalleViewModel
 
     public bool PuedeEliminar(AdjuntoResumen adjunto) =>
         PuedeSubir && (EsAgente || adjunto.SubidoPorUsuarioId == UsuarioActualId);
+
+    // ---------- Gestión (agentes) ----------
+
+    /// <summary>Responsable del área o Administrador: asigna a cualquier agente.</summary>
+    public bool EsResponsable { get; set; }
+
+    /// <summary>Agentes activos del área, para asignar.</summary>
+    public List<SelectListItem> Agentes { get; set; } = new();
+
+    /// <summary>Estados a los que el agente puede pasar el ticket.</summary>
+    public IReadOnlyList<string> EstadosSiguientes { get; set; } = Array.Empty<string>();
+
+    public List<PrioridadTicket> Prioridades { get; set; } = new();
+
+    /// <summary>El solicitante confirma la solución o reabre el ticket.</summary>
+    public bool PuedeConfirmar { get; set; }
+}
+
+/// <summary>Bandeja de tickets de los agentes de un área.</summary>
+public class BandejaTicketsViewModel
+{
+    public static readonly (string Clave, string Texto)[] Vistas =
+    {
+        ("sin-asignar", "Sin asignar"),
+        ("mios", "Asignados a mí"),
+        ("abiertos", "Abiertos"),
+        ("vencidos", "Fuera de tiempo"),
+        ("resueltos", "Resueltos"),
+        ("cerrados", "Cerrados")
+    };
+
+    public string Vista { get; set; } = "sin-asignar";
+
+    public int? AreaId { get; set; }
+
+    public string? Texto { get; set; }
+
+    public List<AreaServicio> Areas { get; set; } = new();
+
+    public Dictionary<string, int> Conteos { get; set; } = new();
+
+    public List<TicketFila> Tickets { get; set; } = new();
+}
+
+/// <summary>Administración de un área de servicio y sus agentes.</summary>
+public class AreaServicioEditViewModel
+{
+    public int Id { get; set; }
+
+    [Display(Name = "Nombre")]
+    [Required(ErrorMessage = "Escriba el nombre del área.")]
+    [StringLength(100)]
+    public string Nombre { get; set; } = string.Empty;
+
+    public string Prefijo { get; set; } = string.Empty;
+
+    [Display(Name = "Descripción")]
+    [StringLength(300)]
+    public string? Descripcion { get; set; }
+
+    [Display(Name = "Buzón de notificaciones")]
+    [EmailAddress(ErrorMessage = "Escriba un correo válido.")]
+    [StringLength(150)]
+    public string? CorreoNotificacion { get; set; }
+
+    [Display(Name = "Área activa (recibe tickets nuevos)")]
+    public bool Activo { get; set; }
+
+    public List<AgenteArea> Agentes { get; set; } = new();
+
+    /// <summary>Usuarios activos que todavía no son agentes del área.</summary>
+    public List<SelectListItem> Candidatos { get; set; } = new();
 }

@@ -25,6 +25,34 @@ public static class TicketEstados
 
     public static bool EsFinal(string estado) => Finales.Contains(estado);
 
+    /// <summary>
+    /// Estados a los que un agente del área puede pasar el ticket.
+    /// "Asignado" no aparece: se llega asignando a alguien.
+    /// </summary>
+    public static IReadOnlyList<string> SiguientesParaAgente(string estado) => estado switch
+    {
+        Nuevo or Asignado => new[] { EnProceso, EnEspera, Resuelto, Cancelado },
+        EnProceso => new[] { EnEspera, Resuelto, Cancelado },
+        EnEspera => new[] { EnProceso, Resuelto, Cancelado },
+        Resuelto => new[] { Cerrado, EnProceso },
+        _ => Array.Empty<string>()
+    };
+
+    /// <summary>Estados que requieren explicar el cambio (solución, motivo o qué falta).</summary>
+    public static bool RequiereComentario(string nuevoEstado) =>
+        nuevoEstado is Resuelto or Cancelado or EnEspera;
+
+    /// <summary>Texto del botón o de la opción para pasar a ese estado.</summary>
+    public static string Accion(string nuevoEstado) => nuevoEstado switch
+    {
+        EnProceso => "Trabajar en el ticket",
+        EnEspera => "Poner en espera",
+        Resuelto => "Marcar como resuelto",
+        Cerrado => "Cerrar",
+        Cancelado => "Cancelar ticket",
+        _ => nuevoEstado
+    };
+
     public static string ClaseBadge(string estado) => estado switch
     {
         Nuevo => "estado-enviada",

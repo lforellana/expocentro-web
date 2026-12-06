@@ -38,6 +38,11 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Ver un ticket, comentarlo y adjuntar archivos | ❌ | 🔒 propios y de su área si es agente | 🔒 propios y de su área si es agente | ✅ todos |
 | Notas internas en un ticket | ❌ | 🔒 agente del área | 🔒 agente del área | ✅ |
 | Cancelar un ticket | ❌ | 🔒 propio, mientras no esté resuelto | 🔒 propio | 🔒 propio |
+| Confirmar la solución o reabrir un ticket resuelto | ❌ | 🔒 propio | 🔒 propio | 🔒 propio |
+| Bandeja de tickets del área | ❌ | 🔒 agente del área | 🔒 agente del área | ✅ todas |
+| Tomar un ticket sin asignar, cambiar su estado o prioridad | ❌ | 🔒 agente del área | 🔒 agente del área | ✅ |
+| Asignar o reasignar un ticket a otro agente | ❌ | 🔒 responsable del área | 🔒 responsable del área | ✅ |
+| Administrar áreas de servicio y sus agentes | ❌ | ❌ | ❌ | ✅ |
 | Administrar usuarios (rol, departamento, activo) | ❌ | ❌ | ❌ | ✅ |
 | Administrar salones (capacidad, salones combinados, activo) | ❌ | ❌ | ❌ | ✅ |
 | Consultar la bitácora de auditoría | ❌ | ❌ | ❌ | ✅ |
@@ -57,6 +62,12 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
   acceso a los tickets. Para cualquier otro usuario, un ticket ajeno o sus adjuntos responden 404.
   Las notas internas (`EsInterno`) se filtran en el servidor, así que el solicitante nunca las
   recibe.
+- **Agentes:** el Administrador los da de alta en *Administración → Áreas de servicio*. Un agente
+  solo puede tomar un ticket sin asignar para sí mismo. El responsable del área asigna y reasigna a
+  cualquier agente activo (`TicketService.PuedeAsignar`). Los cambios de estado siguen
+  `TicketEstados.SiguientesParaAgente`, y resolver, cancelar o poner en espera exige un comentario.
+  Un agente que se quita del área pierde la bandeja y el acceso a los tickets del área en ese mismo
+  momento.
 - Todo cambio de estado queda en `HistorialEstadosSolicitud` con el nombre de quien lo hizo.
 - Un administrador no puede quitarse a sí mismo el rol de administrador ni desactivarse.
 
