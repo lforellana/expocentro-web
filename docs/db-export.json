@@ -16,60 +16,70 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "SolicitudEventoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "RequiereAlimentacion",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "CantidadPersonas",
           "tipo": "integer",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "HoraServicio",
           "tipo": "time without time zone",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Detalle",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "IncluyeAgua",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "IncluyeCafe",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "IncluyeRefrigerio",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Observaciones",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         }
@@ -110,18 +120,21 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Nombre",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Activo",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         }
@@ -148,24 +161,28 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Nombre",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Descripcion",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Activo",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         }
@@ -192,36 +209,42 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "SolicitudEventoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "EstadoSolicitudId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "FechaCambio",
           "tipo": "timestamp with time zone",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Comentario",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Actor",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         }
@@ -275,66 +298,77 @@
         {
           "nombre": "Id",
           "tipo": "bigint",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Fecha",
           "tipo": "timestamp with time zone",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "UsuarioId",
           "tipo": "integer",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "UsuarioNombre",
           "tipo": "character varying(150)",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "UsuarioCorreo",
           "tipo": "character varying(150)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Accion",
           "tipo": "character varying(50)",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Entidad",
           "tipo": "character varying(50)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "EntidadId",
           "tipo": "integer",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Descripcion",
           "tipo": "character varying(500)",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Detalle",
           "tipo": "character varying(4000)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "DireccionIp",
           "tipo": "character varying(45)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         }
@@ -402,36 +436,42 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Nombre",
           "tipo": "character varying(150)",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Descripcion",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "CapacidadMaxima",
           "tipo": "integer",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Activo",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "SalonPadreId",
           "tipo": "integer",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         }
@@ -472,18 +512,21 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Nombre",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Activo",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         }
@@ -510,126 +553,147 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Codigo",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "NombreEvento",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "FechaHoraInicio",
           "tipo": "timestamp without time zone",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "FechaHoraFin",
           "tipo": "timestamp without time zone",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "CantidadPersonas",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "SolicitanteUsuarioId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "ResponsableUsuarioId",
           "tipo": "integer",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "SalonId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "DepartamentoCargoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "EstadoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Otros",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Comentarios",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "FechaCreacion",
           "tipo": "timestamp with time zone",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "FechaActualizacion",
           "tipo": "timestamp with time zone",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "ClienteContacto",
           "tipo": "character varying(150)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "ClienteCorreo",
           "tipo": "character varying(150)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "ClienteNombre",
           "tipo": "character varying(200)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "ClienteTelefono",
           "tipo": "character varying(50)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "ReferenciaSap",
           "tipo": "character varying(50)",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "TipoEvento",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": "1"
         }
@@ -734,30 +798,35 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "SolicitudEventoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "TipoMontajeId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Cantidad",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Observaciones",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         }
@@ -811,30 +880,35 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "SolicitudEventoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "ServicioId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Cantidad",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Observaciones",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         }
@@ -888,18 +962,21 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Nombre",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Activo",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         }
@@ -926,42 +1003,49 @@
         {
           "nombre": "Id",
           "tipo": "integer",
+          "pk": true,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "EntraObjectId",
           "tipo": "text",
+          "pk": false,
           "nulo": true,
           "predeterminado": null
         },
         {
           "nombre": "Nombre",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Correo",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "DepartamentoId",
           "tipo": "integer",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Rol",
           "tipo": "text",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         },
         {
           "nombre": "Activo",
           "tipo": "boolean",
+          "pk": false,
           "nulo": false,
           "predeterminado": null
         }
