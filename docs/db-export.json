@@ -1,0 +1,1060 @@
+{
+  "generado": "2026-12-05",
+  "fuente": "Catálogo de PostgreSQL (base local con todas las migraciones de EF Core aplicadas)",
+  "baseDatos": "expocentro_dev",
+  "motor": "PostgreSQL 18.6 on x86_64-windows",
+  "esquema": "public",
+  "ultimaMigracion": "20261206041605_AgregarAuditoria",
+  "tablas": [
+    {
+      "nombre": "AlimentacionesEvento",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitudEventoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "RequiereAlimentacion",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "CantidadPersonas",
+          "tipo": "integer",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "HoraServicio",
+          "tipo": "time without time zone",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Detalle",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "IncluyeAgua",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "IncluyeCafe",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "IncluyeRefrigerio",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Observaciones",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_AlimentacionesEvento_SolicitudesEvento_SolicitudEventoId",
+          "columnas": [
+            "SolicitudEventoId"
+          ],
+          "referencia": {
+            "tabla": "\"SolicitudesEvento\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_AlimentacionesEvento_SolicitudEventoId",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_AlimentacionesEvento_SolicitudEventoId\" ON public.\"AlimentacionesEvento\" USING btree (\"SolicitudEventoId\")"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "nombre": "Departamentos",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [],
+      "indices": [],
+      "triggers": []
+    },
+    {
+      "nombre": "EstadosSolicitud",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [],
+      "indices": [],
+      "triggers": []
+    },
+    {
+      "nombre": "HistorialEstadosSolicitud",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitudEventoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EstadoSolicitudId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaCambio",
+          "tipo": "timestamp with time zone",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Comentario",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Actor",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_HistorialEstadosSolicitud_EstadosSolicitud_EstadoSolicitudId",
+          "columnas": [
+            "EstadoSolicitudId"
+          ],
+          "referencia": {
+            "tabla": "\"EstadosSolicitud\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_HistorialEstadosSolicitud_SolicitudesEvento_SolicitudEvento~",
+          "columnas": [
+            "SolicitudEventoId"
+          ],
+          "referencia": {
+            "tabla": "\"SolicitudesEvento\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_HistorialEstadosSolicitud_EstadoSolicitudId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_HistorialEstadosSolicitud_EstadoSolicitudId\" ON public.\"HistorialEstadosSolicitud\" USING btree (\"EstadoSolicitudId\")"
+        },
+        {
+          "nombre": "IX_HistorialEstadosSolicitud_SolicitudEventoId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_HistorialEstadosSolicitud_SolicitudEventoId\" ON public.\"HistorialEstadosSolicitud\" USING btree (\"SolicitudEventoId\")"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "nombre": "RegistrosAuditoria",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "bigint",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Fecha",
+          "tipo": "timestamp with time zone",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "UsuarioId",
+          "tipo": "integer",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "UsuarioNombre",
+          "tipo": "character varying(150)",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "UsuarioCorreo",
+          "tipo": "character varying(150)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Accion",
+          "tipo": "character varying(50)",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Entidad",
+          "tipo": "character varying(50)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EntidadId",
+          "tipo": "integer",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "character varying(500)",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Detalle",
+          "tipo": "character varying(4000)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "DireccionIp",
+          "tipo": "character varying(45)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_RegistrosAuditoria_Usuarios_UsuarioId",
+          "columnas": [
+            "UsuarioId"
+          ],
+          "referencia": {
+            "tabla": "\"Usuarios\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_RegistrosAuditoria_Accion",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_RegistrosAuditoria_Accion\" ON public.\"RegistrosAuditoria\" USING btree (\"Accion\")"
+        },
+        {
+          "nombre": "IX_RegistrosAuditoria_Entidad_EntidadId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_RegistrosAuditoria_Entidad_EntidadId\" ON public.\"RegistrosAuditoria\" USING btree (\"Entidad\", \"EntidadId\")"
+        },
+        {
+          "nombre": "IX_RegistrosAuditoria_Fecha",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_RegistrosAuditoria_Fecha\" ON public.\"RegistrosAuditoria\" USING btree (\"Fecha\")"
+        },
+        {
+          "nombre": "IX_RegistrosAuditoria_UsuarioId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_RegistrosAuditoria_UsuarioId\" ON public.\"RegistrosAuditoria\" USING btree (\"UsuarioId\")"
+        }
+      ],
+      "triggers": [
+        {
+          "nombre": "trg_auditoria_sin_cambios",
+          "definicion": "CREATE TRIGGER trg_auditoria_sin_cambios BEFORE DELETE OR UPDATE ON public.\"RegistrosAuditoria\" FOR EACH ROW EXECUTE FUNCTION auditoria_solo_insercion()"
+        },
+        {
+          "nombre": "trg_auditoria_sin_truncate",
+          "definicion": "CREATE TRIGGER trg_auditoria_sin_truncate BEFORE TRUNCATE ON public.\"RegistrosAuditoria\" FOR EACH STATEMENT EXECUTE FUNCTION auditoria_solo_insercion()"
+        }
+      ]
+    },
+    {
+      "nombre": "Salones",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "character varying(150)",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "CapacidadMaxima",
+          "tipo": "integer",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SalonPadreId",
+          "tipo": "integer",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_Salones_Salones_SalonPadreId",
+          "columnas": [
+            "SalonPadreId"
+          ],
+          "referencia": {
+            "tabla": "\"Salones\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_Salones_SalonPadreId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_Salones_SalonPadreId\" ON public.\"Salones\" USING btree (\"SalonPadreId\")"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "nombre": "Servicios",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [],
+      "indices": [],
+      "triggers": []
+    },
+    {
+      "nombre": "SolicitudesEvento",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Codigo",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "NombreEvento",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaHoraInicio",
+          "tipo": "timestamp without time zone",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaHoraFin",
+          "tipo": "timestamp without time zone",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "CantidadPersonas",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitanteUsuarioId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ResponsableUsuarioId",
+          "tipo": "integer",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SalonId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "DepartamentoCargoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EstadoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Otros",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Comentarios",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaCreacion",
+          "tipo": "timestamp with time zone",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaActualizacion",
+          "tipo": "timestamp with time zone",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ClienteContacto",
+          "tipo": "character varying(150)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ClienteCorreo",
+          "tipo": "character varying(150)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ClienteNombre",
+          "tipo": "character varying(200)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ClienteTelefono",
+          "tipo": "character varying(50)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ReferenciaSap",
+          "tipo": "character varying(50)",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TipoEvento",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": "1"
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_SolicitudesEvento_Departamentos_DepartamentoCargoId",
+          "columnas": [
+            "DepartamentoCargoId"
+          ],
+          "referencia": {
+            "tabla": "\"Departamentos\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_SolicitudesEvento_EstadosSolicitud_EstadoId",
+          "columnas": [
+            "EstadoId"
+          ],
+          "referencia": {
+            "tabla": "\"EstadosSolicitud\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_SolicitudesEvento_Salones_SalonId",
+          "columnas": [
+            "SalonId"
+          ],
+          "referencia": {
+            "tabla": "\"Salones\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_SolicitudesEvento_Usuarios_ResponsableUsuarioId",
+          "columnas": [
+            "ResponsableUsuarioId"
+          ],
+          "referencia": {
+            "tabla": "\"Usuarios\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_SolicitudesEvento_Usuarios_SolicitanteUsuarioId",
+          "columnas": [
+            "SolicitanteUsuarioId"
+          ],
+          "referencia": {
+            "tabla": "\"Usuarios\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_SolicitudesEvento_Codigo",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_SolicitudesEvento_Codigo\" ON public.\"SolicitudesEvento\" USING btree (\"Codigo\")"
+        },
+        {
+          "nombre": "IX_SolicitudesEvento_DepartamentoCargoId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesEvento_DepartamentoCargoId\" ON public.\"SolicitudesEvento\" USING btree (\"DepartamentoCargoId\")"
+        },
+        {
+          "nombre": "IX_SolicitudesEvento_EstadoId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesEvento_EstadoId\" ON public.\"SolicitudesEvento\" USING btree (\"EstadoId\")"
+        },
+        {
+          "nombre": "IX_SolicitudesEvento_ReferenciaSap",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_SolicitudesEvento_ReferenciaSap\" ON public.\"SolicitudesEvento\" USING btree (\"ReferenciaSap\") WHERE (\"ReferenciaSap\" IS NOT NULL)"
+        },
+        {
+          "nombre": "IX_SolicitudesEvento_ResponsableUsuarioId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesEvento_ResponsableUsuarioId\" ON public.\"SolicitudesEvento\" USING btree (\"ResponsableUsuarioId\")"
+        },
+        {
+          "nombre": "IX_SolicitudesEvento_SalonId_FechaHoraInicio_FechaHoraFin",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesEvento_SalonId_FechaHoraInicio_FechaHoraFin\" ON public.\"SolicitudesEvento\" USING btree (\"SalonId\", \"FechaHoraInicio\", \"FechaHoraFin\")"
+        },
+        {
+          "nombre": "IX_SolicitudesEvento_SolicitanteUsuarioId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesEvento_SolicitanteUsuarioId\" ON public.\"SolicitudesEvento\" USING btree (\"SolicitanteUsuarioId\")"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "nombre": "SolicitudesMontaje",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitudEventoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TipoMontajeId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Cantidad",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Observaciones",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_SolicitudesMontaje_SolicitudesEvento_SolicitudEventoId",
+          "columnas": [
+            "SolicitudEventoId"
+          ],
+          "referencia": {
+            "tabla": "\"SolicitudesEvento\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_SolicitudesMontaje_TiposMontaje_TipoMontajeId",
+          "columnas": [
+            "TipoMontajeId"
+          ],
+          "referencia": {
+            "tabla": "\"TiposMontaje\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_SolicitudesMontaje_SolicitudEventoId_TipoMontajeId",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_SolicitudesMontaje_SolicitudEventoId_TipoMontajeId\" ON public.\"SolicitudesMontaje\" USING btree (\"SolicitudEventoId\", \"TipoMontajeId\")"
+        },
+        {
+          "nombre": "IX_SolicitudesMontaje_TipoMontajeId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesMontaje_TipoMontajeId\" ON public.\"SolicitudesMontaje\" USING btree (\"TipoMontajeId\")"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "nombre": "SolicitudesServicio",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitudEventoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "ServicioId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Cantidad",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Observaciones",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_SolicitudesServicio_Servicios_ServicioId",
+          "columnas": [
+            "ServicioId"
+          ],
+          "referencia": {
+            "tabla": "\"Servicios\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_SolicitudesServicio_SolicitudesEvento_SolicitudEventoId",
+          "columnas": [
+            "SolicitudEventoId"
+          ],
+          "referencia": {
+            "tabla": "\"SolicitudesEvento\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_SolicitudesServicio_ServicioId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_SolicitudesServicio_ServicioId\" ON public.\"SolicitudesServicio\" USING btree (\"ServicioId\")"
+        },
+        {
+          "nombre": "IX_SolicitudesServicio_SolicitudEventoId_ServicioId",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_SolicitudesServicio_SolicitudEventoId_ServicioId\" ON public.\"SolicitudesServicio\" USING btree (\"SolicitudEventoId\", \"ServicioId\")"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "nombre": "TiposMontaje",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [],
+      "indices": [],
+      "triggers": []
+    },
+    {
+      "nombre": "Usuarios",
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EntraObjectId",
+          "tipo": "text",
+          "nulo": true,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Correo",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "DepartamentoId",
+          "tipo": "integer",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Rol",
+          "tipo": "text",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "nulo": false,
+          "identidad": false,
+          "predeterminado": null
+        }
+      ],
+      "llavePrimaria": [
+        "Id"
+      ],
+      "llavesForaneas": [
+        {
+          "nombre": "FK_Usuarios_Departamentos_DepartamentoId",
+          "columnas": [
+            "DepartamentoId"
+          ],
+          "referencia": {
+            "tabla": "\"Departamentos\"",
+            "columnas": [
+              "Id"
+            ]
+          },
+          "alBorrar": "CASCADE"
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "IX_Usuarios_Correo",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_Usuarios_Correo\" ON public.\"Usuarios\" USING btree (\"Correo\")"
+        },
+        {
+          "nombre": "IX_Usuarios_DepartamentoId",
+          "unico": false,
+          "definicion": "CREATE INDEX \"IX_Usuarios_DepartamentoId\" ON public.\"Usuarios\" USING btree (\"DepartamentoId\")"
+        },
+        {
+          "nombre": "IX_Usuarios_EntraObjectId",
+          "unico": true,
+          "definicion": "CREATE UNIQUE INDEX \"IX_Usuarios_EntraObjectId\" ON public.\"Usuarios\" USING btree (\"EntraObjectId\") WHERE (\"EntraObjectId\" IS NOT NULL)"
+        }
+      ],
+      "triggers": []
+    }
+  ]
+}

@@ -169,3 +169,9 @@ Diagrama Entidad-Relación
     ESTADOS_SOLICITUD ||--o{ HISTORIAL_ESTADOS : "estado"
 
     USUARIOS ||--o{ HISTORIAL_ESTADOS : "realiza"
+
+    USUARIOS ||--o{ REGISTROS_AUDITORIA : "realiza"
+
+
+El esquema completo de la base (columnas, tipos, llaves, índices y triggers) está en
+[db-export.json](db-export.json), generado desde el catálogo de PostgreSQL.
