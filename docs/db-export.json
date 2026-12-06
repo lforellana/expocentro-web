@@ -1,10 +1,10 @@
 {
-  "generado_at": "2026-12-06T07:59:23Z",
+  "generado_at": "2026-12-06T08:32:05Z",
   "motor": "PostgreSQL 18.6 on x86_64-pc-linux-gnu",
   "fuente": "Base de datos real en Azure Database for PostgreSQL (expocentro-pg-dev-lfo), catálogo pg_catalog",
   "base_datos": "expocentro_dev",
   "esquema": "public",
-  "ultima_migracion": "20261206074234_AgregarAdjuntosSolicitud",
+  "ultima_migracion": "20261206082229_AgregarModuloTickets",
   "control_acceso": "servidor",
   "verificacion_path": "expocentro-web/Program.cs",
   "control_acceso_detalle": "PostgreSQL no tiene políticas RLS en este proyecto. El acceso a los datos se verifica en el servidor: políticas de autorización Coordinacion y Administracion (Program.cs), filtro por dueño MisSolicitudes() en Controllers/SolicitudesController.cs y filtro global que exige sesión.",
@@ -120,6 +120,205 @@
       "politicas_rls": []
     },
     {
+      "nombre": "AdjuntosTicket",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "NombreArchivo",
+          "tipo": "character varying(150)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TipoContenido",
+          "tipo": "character varying(50)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TamanoBytes",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Contenido",
+          "tipo": "bytea",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "HashSha256",
+          "tipo": "character(64)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SubidoPorUsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaSubida",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_AdjuntosTicket_SubidoPorUsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_AdjuntosTicket_SubidoPorUsuarioId\" ON public.\"AdjuntosTicket\" USING btree (\"SubidoPorUsuarioId\")"
+        },
+        {
+          "nombre": "IX_AdjuntosTicket_TicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_AdjuntosTicket_TicketId\" ON public.\"AdjuntosTicket\" USING btree (\"TicketId\")"
+        },
+        {
+          "nombre": "PK_AdjuntosTicket",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_AdjuntosTicket\" ON public.\"AdjuntosTicket\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_AdjuntosTicket_Tickets_TicketId",
+          "columna": "TicketId",
+          "tabla_referenciada": "\"Tickets\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_AdjuntosTicket_Usuarios_SubidoPorUsuarioId",
+          "columna": "SubidoPorUsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "AgentesArea",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "AreaServicioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "UsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EsResponsable",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaAsignacion",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_AgentesArea_AreaServicioId_UsuarioId",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_AgentesArea_AreaServicioId_UsuarioId\" ON public.\"AgentesArea\" USING btree (\"AreaServicioId\", \"UsuarioId\")"
+        },
+        {
+          "nombre": "IX_AgentesArea_UsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_AgentesArea_UsuarioId\" ON public.\"AgentesArea\" USING btree (\"UsuarioId\")"
+        },
+        {
+          "nombre": "PK_AgentesArea",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_AgentesArea\" ON public.\"AgentesArea\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_AgentesArea_AreasServicio_AreaServicioId",
+          "columna": "AreaServicioId",
+          "tabla_referenciada": "\"AreasServicio\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_AgentesArea_Usuarios_UsuarioId",
+          "columna": "UsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
       "nombre": "AlimentacionesEvento",
       "filas": 7,
       "columnas": [
@@ -224,6 +423,245 @@
       "politicas_rls": []
     },
     {
+      "nombre": "AreasServicio",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "character varying(100)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Prefijo",
+          "tipo": "character varying(5)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "character varying(300)",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Icono",
+          "tipo": "character varying(50)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "CorreoNotificacion",
+          "tipo": "character varying(150)",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_AreasServicio_Nombre",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_AreasServicio_Nombre\" ON public.\"AreasServicio\" USING btree (\"Nombre\")"
+        },
+        {
+          "nombre": "IX_AreasServicio_Prefijo",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_AreasServicio_Prefijo\" ON public.\"AreasServicio\" USING btree (\"Prefijo\")"
+        },
+        {
+          "nombre": "PK_AreasServicio",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_AreasServicio\" ON public.\"AreasServicio\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "CategoriasTicket",
+      "filas": 22,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "AreaServicioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "character varying(100)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "character varying(300)",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_CategoriasTicket_AreaServicioId_Nombre",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_CategoriasTicket_AreaServicioId_Nombre\" ON public.\"CategoriasTicket\" USING btree (\"AreaServicioId\", \"Nombre\")"
+        },
+        {
+          "nombre": "PK_CategoriasTicket",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_CategoriasTicket\" ON public.\"CategoriasTicket\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_CategoriasTicket_AreasServicio_AreaServicioId",
+          "columna": "AreaServicioId",
+          "tabla_referenciada": "\"AreasServicio\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "ComentariosTicket",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "UsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Texto",
+          "tipo": "character varying(4000)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EsInterno",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Fecha",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_ComentariosTicket_TicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_ComentariosTicket_TicketId\" ON public.\"ComentariosTicket\" USING btree (\"TicketId\")"
+        },
+        {
+          "nombre": "IX_ComentariosTicket_UsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_ComentariosTicket_UsuarioId\" ON public.\"ComentariosTicket\" USING btree (\"UsuarioId\")"
+        },
+        {
+          "nombre": "PK_ComentariosTicket",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_ComentariosTicket\" ON public.\"ComentariosTicket\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_ComentariosTicket_Tickets_TicketId",
+          "columna": "TicketId",
+          "tabla_referenciada": "\"Tickets\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_ComentariosTicket_Usuarios_UsuarioId",
+          "columna": "UsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
       "nombre": "Departamentos",
       "filas": 16,
       "columnas": [
@@ -306,6 +744,74 @@
           "unico": true,
           "primaria": true,
           "definicion": "CREATE UNIQUE INDEX \"PK_EstadosSolicitud\" ON public.\"EstadosSolicitud\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "EstadosTicket",
+      "filas": 7,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "character varying(30)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "character varying(300)",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EsFinal",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Orden",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_EstadosTicket_Nombre",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_EstadosTicket_Nombre\" ON public.\"EstadosTicket\" USING btree (\"Nombre\")"
+        },
+        {
+          "nombre": "PK_EstadosTicket",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_EstadosTicket\" ON public.\"EstadosTicket\" USING btree (\"Id\")"
         }
       ],
       "relaciones": [],
@@ -398,6 +904,169 @@
           "al_borrar": "CASCADE"
         }
       ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "HistorialEstadosTicket",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "TicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EstadoTicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "UsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Fecha",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Comentario",
+          "tipo": "character varying(500)",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_HistorialEstadosTicket_EstadoTicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_HistorialEstadosTicket_EstadoTicketId\" ON public.\"HistorialEstadosTicket\" USING btree (\"EstadoTicketId\")"
+        },
+        {
+          "nombre": "IX_HistorialEstadosTicket_TicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_HistorialEstadosTicket_TicketId\" ON public.\"HistorialEstadosTicket\" USING btree (\"TicketId\")"
+        },
+        {
+          "nombre": "IX_HistorialEstadosTicket_UsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_HistorialEstadosTicket_UsuarioId\" ON public.\"HistorialEstadosTicket\" USING btree (\"UsuarioId\")"
+        },
+        {
+          "nombre": "PK_HistorialEstadosTicket",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_HistorialEstadosTicket\" ON public.\"HistorialEstadosTicket\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_HistorialEstadosTicket_EstadosTicket_EstadoTicketId",
+          "columna": "EstadoTicketId",
+          "tabla_referenciada": "\"EstadosTicket\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_HistorialEstadosTicket_Tickets_TicketId",
+          "columna": "TicketId",
+          "tabla_referenciada": "\"Tickets\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "CASCADE"
+        },
+        {
+          "nombre": "FK_HistorialEstadosTicket_Usuarios_UsuarioId",
+          "columna": "UsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "PrioridadesTicket",
+      "filas": 4,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Nombre",
+          "tipo": "character varying(30)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "HorasRespuesta",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Orden",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Activo",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_PrioridadesTicket_Nombre",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_PrioridadesTicket_Nombre\" ON public.\"PrioridadesTicket\" USING btree (\"Nombre\")"
+        },
+        {
+          "nombre": "PK_PrioridadesTicket",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_PrioridadesTicket\" ON public.\"PrioridadesTicket\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [],
       "triggers": [],
       "politicas_rls": []
     },
@@ -1060,6 +1729,229 @@
           "tabla_referenciada": "\"SolicitudesEvento\"",
           "columna_referenciada": "Id",
           "al_borrar": "CASCADE"
+        }
+      ],
+      "triggers": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "Tickets",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "Id",
+          "tipo": "integer",
+          "pk": true,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Codigo",
+          "tipo": "character varying(20)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Titulo",
+          "tipo": "character varying(150)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "Descripcion",
+          "tipo": "character varying(4000)",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "CategoriaTicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "PrioridadTicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "EstadoTicketId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitanteUsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "DepartamentoId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "AsignadoUsuarioId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "SolicitudEventoId",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaCreacion",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaLimite",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": false,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaResolucion",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        },
+        {
+          "nombre": "FechaCierre",
+          "tipo": "timestamp with time zone",
+          "pk": false,
+          "nulo": true,
+          "predeterminado": null
+        }
+      ],
+      "pk": [
+        "Id"
+      ],
+      "indices": [
+        {
+          "nombre": "IX_Tickets_AsignadoUsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_AsignadoUsuarioId\" ON public.\"Tickets\" USING btree (\"AsignadoUsuarioId\")"
+        },
+        {
+          "nombre": "IX_Tickets_CategoriaTicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_CategoriaTicketId\" ON public.\"Tickets\" USING btree (\"CategoriaTicketId\")"
+        },
+        {
+          "nombre": "IX_Tickets_Codigo",
+          "unico": true,
+          "primaria": false,
+          "definicion": "CREATE UNIQUE INDEX \"IX_Tickets_Codigo\" ON public.\"Tickets\" USING btree (\"Codigo\")"
+        },
+        {
+          "nombre": "IX_Tickets_DepartamentoId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_DepartamentoId\" ON public.\"Tickets\" USING btree (\"DepartamentoId\")"
+        },
+        {
+          "nombre": "IX_Tickets_EstadoTicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_EstadoTicketId\" ON public.\"Tickets\" USING btree (\"EstadoTicketId\")"
+        },
+        {
+          "nombre": "IX_Tickets_PrioridadTicketId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_PrioridadTicketId\" ON public.\"Tickets\" USING btree (\"PrioridadTicketId\")"
+        },
+        {
+          "nombre": "IX_Tickets_SolicitanteUsuarioId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_SolicitanteUsuarioId\" ON public.\"Tickets\" USING btree (\"SolicitanteUsuarioId\")"
+        },
+        {
+          "nombre": "IX_Tickets_SolicitudEventoId",
+          "unico": false,
+          "primaria": false,
+          "definicion": "CREATE INDEX \"IX_Tickets_SolicitudEventoId\" ON public.\"Tickets\" USING btree (\"SolicitudEventoId\")"
+        },
+        {
+          "nombre": "PK_Tickets",
+          "unico": true,
+          "primaria": true,
+          "definicion": "CREATE UNIQUE INDEX \"PK_Tickets\" ON public.\"Tickets\" USING btree (\"Id\")"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "FK_Tickets_CategoriasTicket_CategoriaTicketId",
+          "columna": "CategoriaTicketId",
+          "tabla_referenciada": "\"CategoriasTicket\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_Tickets_Departamentos_DepartamentoId",
+          "columna": "DepartamentoId",
+          "tabla_referenciada": "\"Departamentos\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_Tickets_EstadosTicket_EstadoTicketId",
+          "columna": "EstadoTicketId",
+          "tabla_referenciada": "\"EstadosTicket\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_Tickets_PrioridadesTicket_PrioridadTicketId",
+          "columna": "PrioridadTicketId",
+          "tabla_referenciada": "\"PrioridadesTicket\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_Tickets_SolicitudesEvento_SolicitudEventoId",
+          "columna": "SolicitudEventoId",
+          "tabla_referenciada": "\"SolicitudesEvento\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "SET NULL"
+        },
+        {
+          "nombre": "FK_Tickets_Usuarios_AsignadoUsuarioId",
+          "columna": "AsignadoUsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
+        },
+        {
+          "nombre": "FK_Tickets_Usuarios_SolicitanteUsuarioId",
+          "columna": "SolicitanteUsuarioId",
+          "tabla_referenciada": "\"Usuarios\"",
+          "columna_referenciada": "Id",
+          "al_borrar": "RESTRICT"
         }
       ],
       "triggers": [],
