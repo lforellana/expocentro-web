@@ -1,0 +1,46 @@
+name: Pruebas
+
+# Corre las pruebas automatizadas en cada pull request y en cada push a main.
+on:
+  pull_request:
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Restaurar dependencias
+        run: dotnet restore tests/Expocentro.Web.Tests/Expocentro.Web.Tests.csproj
+
+      - name: Compilar
+        run: dotnet build tests/Expocentro.Web.Tests/Expocentro.Web.Tests.csproj --configuration Release --no-restore
+
+      - name: Ejecutar pruebas
+        run: >
+          dotnet test tests/Expocentro.Web.Tests/Expocentro.Web.Tests.csproj
+          --configuration Release --no-build
+          --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=resultados.trx"
+          --results-directory ./resultados-pruebas
+
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas
+          path: ./resultados-pruebas
