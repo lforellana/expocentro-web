@@ -63,8 +63,8 @@ public class DisponibilidadServiceTests : IDisposable
         return evento;
     }
 
-    [Fact(DisplayName = "Rechaza una reserva cuando el salón ya está aprobado en ese horario")]
-    public async Task Rechaza_reserva_si_el_salon_esta_aprobado()
+    [Fact]
+    public async Task Rechaza_una_reserva_cuando_el_salon_ya_esta_aprobado_en_ese_horario()
     {
         AgregarEvento(LosZorzales, Estados.Aprobada, Inicio, Fin);
         var modelState = new ModelStateDictionary();
@@ -78,8 +78,8 @@ public class DisponibilidadServiceTests : IDisposable
             e => e.ErrorMessage.StartsWith("El salón ya está reservado"));
     }
 
-    [Fact(DisplayName = "Permite reservar con advertencia si solo hay una solicitud en trámite")]
-    public async Task Solicitud_en_tramite_solo_advierte()
+    [Fact]
+    public async Task Permite_reservar_con_advertencia_si_solo_hay_una_solicitud_en_tramite()
     {
         AgregarEvento(LosZorzales, Estados.Enviada, Inicio, Fin);
         var modelState = new ModelStateDictionary();
@@ -92,8 +92,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.Single(resultado.Pendientes);
     }
 
-    [Fact(DisplayName = "Un evento que empieza justo cuando otro termina no choca")]
-    public async Task Eventos_contiguos_no_chocan()
+    [Fact]
+    public async Task Un_evento_que_empieza_justo_cuando_otro_termina_no_choca()
     {
         AgregarEvento(LosZorzales, Estados.Aprobada, Inicio, Fin);
 
@@ -102,8 +102,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.Empty(resultado.Conflictos);
     }
 
-    [Fact(DisplayName = "Los eventos cancelados y rechazados liberan el salón")]
-    public async Task Cancelados_y_rechazados_liberan_el_salon()
+    [Fact]
+    public async Task Los_eventos_cancelados_y_rechazados_liberan_el_salon()
     {
         AgregarEvento(LosZorzales, Estados.Cancelada, Inicio, Fin);
         AgregarEvento(LosZorzales, Estados.Rechazada, Inicio, Fin);
@@ -113,8 +113,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.Empty(resultado.Conflictos);
     }
 
-    [Fact(DisplayName = "Una parte reservada bloquea el salón combinado")]
-    public async Task Parte_reservada_bloquea_salon_combinado()
+    [Fact]
+    public async Task Una_parte_reservada_bloquea_el_salon_combinado()
     {
         AgregarEvento(Forjadores1, Estados.Aprobada, Inicio, Fin);
         var modelState = new ModelStateDictionary();
@@ -128,8 +128,8 @@ public class DisponibilidadServiceTests : IDisposable
             e => e.ErrorMessage.Contains("\"Salon Forjadores 1\" está reservado"));
     }
 
-    [Fact(DisplayName = "El salón combinado reservado bloquea todas sus partes")]
-    public async Task Salon_combinado_bloquea_sus_partes()
+    [Fact]
+    public async Task El_salon_combinado_reservado_bloquea_todas_sus_partes()
     {
         AgregarEvento(ForjadoresCompleto, Estados.Aprobada, Inicio, Fin);
 
@@ -138,8 +138,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.True(resultado.HayConflictoConfirmado);
     }
 
-    [Fact(DisplayName = "Las partes de un salón combinado no chocan entre sí")]
-    public async Task Partes_hermanas_no_chocan()
+    [Fact]
+    public async Task Las_partes_de_un_salon_combinado_no_chocan_entre_si()
     {
         AgregarEvento(Forjadores1, Estados.Aprobada, Inicio, Fin);
 
@@ -148,8 +148,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.Empty(resultado.Conflictos);
     }
 
-    [Fact(DisplayName = "Rechaza una cantidad de personas mayor que la capacidad del salón")]
-    public async Task Rechaza_si_excede_la_capacidad()
+    [Fact]
+    public async Task Rechaza_una_cantidad_de_personas_mayor_que_la_capacidad_del_salon()
     {
         var modelState = new ModelStateDictionary();
 
@@ -160,8 +160,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.True(modelState.ContainsKey("CantidadPersonas"));
     }
 
-    [Fact(DisplayName = "No valida el aforo si la capacidad del salón está por definir")]
-    public async Task Capacidad_por_definir_no_valida_aforo()
+    [Fact]
+    public async Task No_valida_el_aforo_si_la_capacidad_del_salon_esta_por_definir()
     {
         var modelState = new ModelStateDictionary();
 
@@ -172,8 +172,8 @@ public class DisponibilidadServiceTests : IDisposable
         Assert.True(modelState.IsValid);
     }
 
-    [Fact(DisplayName = "Una solicitud no choca consigo misma al editarla")]
-    public async Task Solicitud_no_choca_consigo_misma()
+    [Fact]
+    public async Task Una_solicitud_no_choca_consigo_misma_al_editarla()
     {
         var propia = AgregarEvento(LosZorzales, Estados.Aprobada, Inicio, Fin);
 

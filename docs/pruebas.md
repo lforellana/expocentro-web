@@ -26,9 +26,9 @@ CCIC, y correrlas en cada cambio antes de que llegue a Azure.
   salones y estados iniciales reales del sistema (los mismos `HasData` de `ApplicationDbContext`),
   así que no necesita PostgreSQL ni conexión a Azure.
 
-| Prueba | Regla que protege |
+| Prueba (método `[Fact]`, se muestra con espacios) | Regla que protege |
 |---|---|
-| Rechaza una reserva cuando el salón ya está aprobado en ese horario | Un evento aprobado bloquea el salón |
+| `Rechaza_una_reserva_cuando_el_salon_ya_esta_aprobado_en_ese_horario` | Un evento aprobado bloquea el salón |
 | Permite reservar con advertencia si solo hay una solicitud en trámite | Las solicitudes enviadas solo advierten |
 | Un evento que empieza justo cuando otro termina no choca | Los horarios contiguos son válidos |
 | Los eventos cancelados y rechazados liberan el salón | Cancelar o rechazar libera el espacio |
