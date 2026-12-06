@@ -34,6 +34,9 @@ public DbSet<SolicitudServicio> SolicitudesServicio
     public DbSet<RegistroAuditoria> RegistrosAuditoria
         => Set<RegistroAuditoria>();
 
+    public DbSet<AdjuntoSolicitud> AdjuntosSolicitud
+        => Set<AdjuntoSolicitud>();
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -176,6 +179,34 @@ modelBuilder.Entity<HistorialEstadoSolicitud>()
     .WithMany()
     .HasForeignKey(x => x.EstadoSolicitudId)
     .OnDelete(DeleteBehavior.Restrict);
+
+        // ============================
+        // ADJUNTOS DE SOLICITUDES
+        // ============================
+
+        modelBuilder.Entity<AdjuntoSolicitud>(e =>
+        {
+            e.Property(x => x.NombreArchivo).HasMaxLength(150);
+            e.Property(x => x.TipoContenido).HasMaxLength(50);
+            e.Property(x => x.HashSha256).HasMaxLength(64).IsFixedLength();
+
+            // Regla también en la base: el archivo no puede estar vacío ni superar 5 MB
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_AdjuntosSolicitud_TamanoBytes",
+                "\"TamanoBytes\" > 0 AND \"TamanoBytes\" <= 5242880"));
+
+            e.HasOne(x => x.SolicitudEvento)
+                .WithMany(x => x.Adjuntos)
+                .HasForeignKey(x => x.SolicitudEventoId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.SubidoPorUsuario)
+                .WithMany()
+                .HasForeignKey(x => x.SubidoPorUsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => x.SolicitudEventoId);
+        });
 
         // ============================
         // BITÁCORA DE AUDITORÍA

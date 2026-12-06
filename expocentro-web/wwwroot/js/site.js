@@ -29,6 +29,14 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // ---------- Formularios con confirmación (data-confirmar) ----------
+    // La CSP no permite onclick en línea; se confirma desde aquí.
+    document.querySelectorAll("form[data-confirmar]").forEach(function (f) {
+        f.addEventListener("submit", function (e) {
+            if (!window.confirm(f.dataset.confirmar)) e.preventDefault();
+        });
+    });
+
     // ---------- Tarjetas seleccionables (montaje / servicios) ----------
     // Una tarjeta con data-ninguna="true" es excluyente ("Sin montaje").
     const grupos = document.querySelectorAll("[data-opciones]");

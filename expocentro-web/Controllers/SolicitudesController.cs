@@ -299,6 +299,8 @@ public class SolicitudesController : Controller
             return NotFound();
         }
 
+        ViewData["Adjuntos"] = await _context.AdjuntosAsync(solicitud.Id, solicitud.Estado.Nombre, User);
+
         return View(solicitud);
     }
 

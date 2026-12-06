@@ -60,8 +60,22 @@ frente a cinco amenazas comunes de OWASP. Fecha: diciembre 2026.
   a PostgreSQL usa SSL y el firewall solo permite IPs autorizadas.
 - El envío de correos está limitado al buzón `eventos@ccichonduras.org` (RBAC de Exchange), así que
   si el secreto se filtrara no serviría para enviar correo desde otros buzones.
-- La app no guarda archivos subidos por usuarios, así que no hay archivos privados accesibles por
-  enlace.
+- Los archivos adjuntos de una solicitud se guardan en la base de datos, no en una carpeta pública,
+  así que no tienen URL directa. Solo se descargan por `/Adjuntos/Descargar/{id}`, que comprueba que
+  quien pide sea el solicitante o Coordinación. Si no, responde 404, igual que si el archivo no
+  existiera. Se descargan siempre como adjunto (`Content-Disposition: attachment`), nunca se abren
+  dentro del sitio.
+- La validación de los archivos subidos está en `expocentro-web/Services/ValidadorArchivos.cs` y se
+  hace en el servidor, sin confiar en lo que diga el navegador:
+  - Tamaño máximo de 5 MB (`tamano > TamanoMaximoBytes`, con `TamanoMaximoBytes = 5 * 1024 * 1024`).
+    Además, el límite de la petición es de 10 MB y la base tiene un `CHECK` sobre `TamanoBytes`.
+  - Solo se aceptan las extensiones `.pdf`, `.png`, `.jpg` y `.jpeg`.
+  - Los primeros bytes del archivo deben coincidir con la extensión (`%PDF-`, la firma de PNG o la de
+    JPEG). Por eso un `.exe` renombrado a `.pdf` se rechaza.
+  - Al nombre del archivo se le quitan la ruta y los caracteres peligrosos (`../../x.pdf` queda
+    como `x.pdf`).
+  - Se permiten como máximo 5 archivos por solicitud, y un archivo duplicado (mismo SHA-256) se
+    rechaza.
 
 **Acción pendiente:** rotar el secreto de cliente de Entra ID antes de producción, porque su valor se
 compartió fuera de Azure durante la configuración. También anotar su fecha de vencimiento: al vencer,

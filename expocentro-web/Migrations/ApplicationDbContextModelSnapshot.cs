@@ -22,6 +22,58 @@ namespace Expocentro.Web.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Expocentro.Web.Models.AdjuntoSolicitud", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("FechaSubida")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("NombreArchivo")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("SolicitudEventoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SubidoPorUsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("TamanoBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SolicitudEventoId");
+
+                    b.HasIndex("SubidoPorUsuarioId");
+
+                    b.ToTable("AdjuntosSolicitud", t =>
+                        {
+                            t.HasCheckConstraint("CK_AdjuntosSolicitud_TamanoBytes", "\"TamanoBytes\" > 0 AND \"TamanoBytes\" <= 5242880");
+                        });
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.AlimentacionEvento", b =>
                 {
                     b.Property<int>("Id")
@@ -888,6 +940,25 @@ namespace Expocentro.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Expocentro.Web.Models.AdjuntoSolicitud", b =>
+                {
+                    b.HasOne("Expocentro.Web.Models.SolicitudEvento", "SolicitudEvento")
+                        .WithMany("Adjuntos")
+                        .HasForeignKey("SolicitudEventoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Expocentro.Web.Models.Usuario", "SubidoPorUsuario")
+                        .WithMany()
+                        .HasForeignKey("SubidoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SolicitudEvento");
+
+                    b.Navigation("SubidoPorUsuario");
+                });
+
             modelBuilder.Entity("Expocentro.Web.Models.AlimentacionEvento", b =>
                 {
                     b.HasOne("Expocentro.Web.Models.SolicitudEvento", "SolicitudEvento")
@@ -1046,6 +1117,8 @@ namespace Expocentro.Web.Migrations
 
             modelBuilder.Entity("Expocentro.Web.Models.SolicitudEvento", b =>
                 {
+                    b.Navigation("Adjuntos");
+
                     b.Navigation("Alimentacion");
 
                     b.Navigation("HistorialEstados");
