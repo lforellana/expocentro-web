@@ -98,7 +98,7 @@
 </form>
 
 @section Scripts {
-    <script>
+    <script nonce="@Context.NonceCsp()">
         document.addEventListener("DOMContentLoaded", function () {
             const detalle = document.getElementById("detalleAlimentacion");
             const radios = document.querySelectorAll(".radio-alimentacion");

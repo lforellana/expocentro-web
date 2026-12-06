@@ -13,6 +13,9 @@ using Microsoft.Identity.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// No revelar el servidor en la cabecera "Server" (en Azure/IIS lo quita web.config)
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 // ============================
 // BASE DE DATOS Y SERVICIOS
 // ============================
@@ -198,6 +201,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCabecerasSeguridad(app.Environment);
 app.UseRouting();
 
 app.UseAuthentication();
