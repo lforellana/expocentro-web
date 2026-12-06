@@ -1,5 +1,6 @@
 using Expocentro.Web.Data;
 using Expocentro.Web.Seguridad;
+using Expocentro.Web.Services;
 using Expocentro.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,10 +17,12 @@ namespace Expocentro.Web.Controllers;
 public class UsuariosController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly AuditoriaService _auditoria;
 
-    public UsuariosController(ApplicationDbContext context)
+    public UsuariosController(ApplicationDbContext context, AuditoriaService auditoria)
     {
         _context = context;
+        _auditoria = auditoria;
     }
 
     public async Task<IActionResult> Index(string? texto)
@@ -103,6 +106,17 @@ public class UsuariosController : Controller
         usuario.Rol = model.Rol;
         usuario.DepartamentoId = model.DepartamentoId;
         usuario.Activo = model.Activo;
+
+        var cambios = await _auditoria.CambiosAsync(usuario);
+
+        if (cambios != null)
+        {
+            _auditoria.Registrar(
+                AccionesAuditoria.UsuarioEditar,
+                $"Usuario {usuario.Nombre} ({usuario.Correo}) modificado.",
+                "Usuario", usuario.Id,
+                cambios);
+        }
 
         await _context.SaveChangesAsync();
 

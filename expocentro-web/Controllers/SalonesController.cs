@@ -1,6 +1,7 @@
 using Expocentro.Web.Data;
 using Expocentro.Web.Models;
 using Expocentro.Web.Seguridad;
+using Expocentro.Web.Services;
 using Expocentro.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,10 +17,12 @@ namespace Expocentro.Web.Controllers;
 public class SalonesController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly AuditoriaService _auditoria;
 
-    public SalonesController(ApplicationDbContext context)
+    public SalonesController(ApplicationDbContext context, AuditoriaService auditoria)
     {
         _context = context;
+        _auditoria = auditoria;
     }
 
     public async Task<IActionResult> Index()
@@ -58,6 +61,14 @@ public class SalonesController : Controller
         var salon = new Salon();
         Aplicar(model, salon);
         _context.Salones.Add(salon);
+        await _context.SaveChangesAsync();
+
+        // El Id se conoce después de guardar
+        _auditoria.Registrar(
+            AccionesAuditoria.SalonCrear,
+            $"Salón «{salon.Nombre}» creado.",
+            "Salon", salon.Id);
+
         await _context.SaveChangesAsync();
 
         TempData["Mensaje"] = $"Salón {salon.Nombre} creado.";
@@ -107,6 +118,13 @@ public class SalonesController : Controller
         }
 
         Aplicar(model, salon);
+
+        _auditoria.Registrar(
+            AccionesAuditoria.SalonEditar,
+            $"Salón «{salon.Nombre}» modificado.",
+            "Salon", salon.Id,
+            await _auditoria.CambiosAsync(salon));
+
         await _context.SaveChangesAsync();
 
         TempData["Mensaje"] = $"Salón {salon.Nombre} actualizado.";

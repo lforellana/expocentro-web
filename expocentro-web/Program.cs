@@ -27,6 +27,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<UsuarioSincronizacionService>();
 builder.Services.AddScoped<DisponibilidadService>();
 builder.Services.AddScoped<SolicitudEstadoService>();
+builder.Services.AddScoped<AuditoriaService>();
 
 // ============================
 // NOTIFICACIONES POR CORREO

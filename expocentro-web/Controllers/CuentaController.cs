@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Expocentro.Web.Data;
 using Expocentro.Web.Seguridad;
+using Expocentro.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -16,12 +17,15 @@ public class CuentaController : Controller
     private readonly ApplicationDbContext _context;
     private readonly ModoAutenticacion _modo;
     private readonly UsuarioSincronizacionService _usuarios;
+    private readonly AuditoriaService _auditoria;
 
     public CuentaController(
         ApplicationDbContext context,
         ModoAutenticacion modo,
-        UsuarioSincronizacionService usuarios)
+        UsuarioSincronizacionService usuarios,
+        AuditoriaService auditoria)
     {
+        _auditoria = auditoria;
         _context = context;
         _modo = modo;
         _usuarios = usuarios;
@@ -48,8 +52,14 @@ public class CuentaController : Controller
     // CERRAR SESIÓN
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Salir()
+    public async Task<IActionResult> Salir()
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            _auditoria.Registrar(AccionesAuditoria.SesionCierre, "Cierre de sesión.");
+            await _context.SaveChangesAsync();
+        }
+
         var propiedades = new AuthenticationProperties
         {
             RedirectUri = Url.Action(nameof(SesionCerrada))
@@ -83,8 +93,19 @@ public class CuentaController : Controller
     }
 
     [HttpGet]
-    public IActionResult AccesoDenegado()
+    public async Task<IActionResult> AccesoDenegado(string? returnUrl = null)
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            var destino = Url.IsLocalUrl(returnUrl) ? returnUrl : "(desconocida)";
+
+            _auditoria.Registrar(
+                AccionesAuditoria.AccesoDenegado,
+                $"Intento de acceso sin permiso a {destino}.");
+
+            await _context.SaveChangesAsync();
+        }
+
         return View();
     }
 

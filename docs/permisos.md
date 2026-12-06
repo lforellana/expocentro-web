@@ -34,6 +34,7 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Registrar y editar eventos externos | ❌ | ❌ | ✅ | ✅ |
 | Administrar usuarios (rol, departamento, activo) | ❌ | ❌ | ❌ | ✅ |
 | Administrar salones (capacidad, salones combinados, activo) | ❌ | ❌ | ❌ | ✅ |
+| Consultar la bitácora de auditoría | ❌ | ❌ | ❌ | ✅ |
 
 ## Reglas de propiedad del dato
 
