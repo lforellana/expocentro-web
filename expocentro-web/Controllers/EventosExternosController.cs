@@ -22,15 +22,18 @@ public class EventosExternosController : Controller
     private readonly ApplicationDbContext _context;
     private readonly DisponibilidadService _disponibilidad;
     private readonly SolicitudEstadoService _estados;
+    private readonly AuditoriaService _auditoria;
 
     public EventosExternosController(
         ApplicationDbContext context,
         DisponibilidadService disponibilidad,
-        SolicitudEstadoService estados)
+        SolicitudEstadoService estados,
+        AuditoriaService auditoria)
     {
         _context = context;
         _disponibilidad = disponibilidad;
         _estados = estados;
+        _auditoria = auditoria;
     }
 
     public IActionResult Index()
@@ -87,6 +90,14 @@ public class EventosExternosController : Controller
             "Evento externo registrado como reserva confirmada.");
 
         _context.SolicitudesEvento.Add(evento);
+
+        await _context.SaveChangesAsync();
+
+        // El Id se conoce después de guardar
+        _auditoria.Registrar(
+            AccionesAuditoria.EventoExternoCrear,
+            $"Evento externo {AuditoriaService.Ref(evento)} registrado para {evento.ClienteNombre}.",
+            "Solicitud", evento.Id);
 
         await _context.SaveChangesAsync();
 
@@ -150,6 +161,12 @@ public class EventosExternosController : Controller
         }
 
         Aplicar(evento, model);
+
+        _auditoria.Registrar(
+            AccionesAuditoria.EventoExternoEditar,
+            $"Evento externo {AuditoriaService.Ref(evento)} modificado.",
+            "Solicitud", evento.Id,
+            await _auditoria.CambiosAsync(evento));
 
         evento.HistorialEstados.Add(new HistorialEstadoSolicitud
         {

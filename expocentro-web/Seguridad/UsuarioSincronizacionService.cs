@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Expocentro.Web.Data;
 using Expocentro.Web.Models;
+using Expocentro.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace Expocentro.Web.Seguridad;
@@ -19,13 +20,16 @@ public class UsuarioSincronizacionService
 
     private readonly ApplicationDbContext _context;
     private readonly ILogger<UsuarioSincronizacionService> _logger;
+    private readonly AuditoriaService _auditoria;
 
     public UsuarioSincronizacionService(
         ApplicationDbContext context,
-        ILogger<UsuarioSincronizacionService> logger)
+        ILogger<UsuarioSincronizacionService> logger,
+        AuditoriaService auditoria)
     {
         _context = context;
         _logger = logger;
+        _auditoria = auditoria;
     }
 
     /// <summary>
@@ -78,6 +82,10 @@ public class UsuarioSincronizacionService
 
             _logger.LogInformation(
                 "Nuevo usuario registrado desde Entra ID: {Correo}", correo);
+
+            _auditoria.RegistrarComo(usuario,
+                AccionesAuditoria.UsuarioRegistro,
+                "Usuario registrado automáticamente en su primer inicio de sesión con Entra ID.");
         }
         else
         {
@@ -107,7 +115,25 @@ public class UsuarioSincronizacionService
                 "Rol de {Correo} actualizado desde Entra ID: {Anterior} -> {Nuevo}",
                 usuario.Correo, usuario.Rol, rolEntraMayor);
 
+            _auditoria.RegistrarComo(usuario,
+                AccionesAuditoria.UsuarioRolEntra,
+                $"Rol actualizado desde el App role de Entra ID.",
+                $"Rol: {usuario.Rol} → {rolEntraMayor}");
+
             usuario.Rol = rolEntraMayor;
+        }
+
+        if (usuario.Activo)
+        {
+            _auditoria.RegistrarComo(usuario,
+                AccionesAuditoria.SesionInicio,
+                "Inicio de sesión con Microsoft Entra ID.");
+        }
+        else
+        {
+            _auditoria.RegistrarComo(usuario,
+                AccionesAuditoria.SesionRechazada,
+                "Intento de inicio de sesión de un usuario desactivado.");
         }
 
         await _context.SaveChangesAsync();
@@ -141,6 +167,12 @@ public class UsuarioSincronizacionService
         {
             return null;
         }
+
+        _auditoria.RegistrarComo(usuario,
+            AccionesAuditoria.SesionInicio,
+            "Inicio de sesión con el acceso de desarrollo.");
+
+        await _context.SaveChangesAsync();
 
         var identidad = ConstruirIdentidad(
             usuario, new[] { usuario.Rol }, authenticationType);

@@ -31,6 +31,9 @@ public DbSet<SolicitudServicio> SolicitudesServicio
     public DbSet<HistorialEstadoSolicitud> HistorialEstadosSolicitud
     => Set<HistorialEstadoSolicitud>();
 
+    public DbSet<RegistroAuditoria> RegistrosAuditoria
+        => Set<RegistroAuditoria>();
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -173,6 +176,34 @@ modelBuilder.Entity<HistorialEstadoSolicitud>()
     .WithMany()
     .HasForeignKey(x => x.EstadoSolicitudId)
     .OnDelete(DeleteBehavior.Restrict);
+
+        // ============================
+        // BITÁCORA DE AUDITORÍA
+        // ============================
+
+        modelBuilder.Entity<RegistroAuditoria>(e =>
+        {
+            e.ToTable("RegistrosAuditoria");
+
+            e.Property(x => x.UsuarioNombre).HasMaxLength(150);
+            e.Property(x => x.UsuarioCorreo).HasMaxLength(150);
+            e.Property(x => x.Accion).HasMaxLength(50);
+            e.Property(x => x.Entidad).HasMaxLength(50);
+            e.Property(x => x.Descripcion).HasMaxLength(500);
+            e.Property(x => x.Detalle).HasMaxLength(4000);
+            e.Property(x => x.DireccionIp).HasMaxLength(45);
+
+            // Los usuarios no se borran; Restrict protege la bitácora
+            e.HasOne(x => x.Usuario)
+                .WithMany()
+                .HasForeignKey(x => x.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => x.Fecha);
+            e.HasIndex(x => x.UsuarioId);
+            e.HasIndex(x => x.Accion);
+            e.HasIndex(x => new { x.Entidad, x.EntidadId });
+        });
 
         // ============================
         // SALONES COMBINADOS

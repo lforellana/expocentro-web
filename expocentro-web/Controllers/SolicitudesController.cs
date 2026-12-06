@@ -23,17 +23,20 @@ public class SolicitudesController : Controller
     private readonly DisponibilidadService _disponibilidad;
     private readonly SolicitudEstadoService _estados;
     private readonly NotificacionService _notificaciones;
+    private readonly AuditoriaService _auditoria;
 
     public SolicitudesController(
         ApplicationDbContext context,
         DisponibilidadService disponibilidad,
         SolicitudEstadoService estados,
-        NotificacionService notificaciones)
+        NotificacionService notificaciones,
+        AuditoriaService auditoria)
     {
         _context = context;
         _disponibilidad = disponibilidad;
         _estados = estados;
         _notificaciones = notificaciones;
+        _auditoria = auditoria;
     }
 
     private int UsuarioId => User.ObtenerUsuarioId();
@@ -152,6 +155,14 @@ public class SolicitudesController : Controller
 
         await _context.SaveChangesAsync();
 
+        // El Id se conoce después de guardar
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudCrear,
+            $"Solicitud {AuditoriaService.Ref(solicitud)} creada como borrador.",
+            "Solicitud", solicitud.Id);
+
+        await _context.SaveChangesAsync();
+
         TempData["Mensaje"] = "Datos generales guardados. Continúe con el montaje.";
 
         return RedirectToAction(nameof(Montaje), new { id = solicitud.Id });
@@ -214,6 +225,12 @@ public class SolicitudesController : Controller
         }
 
         AplicarDatosGenerales(solicitud, model);
+
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudEditar,
+            $"Datos generales de {AuditoriaService.Ref(solicitud)} modificados.",
+            "Solicitud", solicitud.Id,
+            await _auditoria.CambiosAsync(solicitud));
 
         await _context.SaveChangesAsync();
 
@@ -406,6 +423,11 @@ public class SolicitudesController : Controller
 
         solicitud.FechaActualizacion = DateTimeOffset.UtcNow;
 
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudEditar,
+            $"Montaje de {AuditoriaService.Ref(solicitud)} guardado.",
+            "Solicitud", solicitud.Id);
+
         await _context.SaveChangesAsync();
 
         TempData["Mensaje"] = "Montaje guardado.";
@@ -535,6 +557,11 @@ public class SolicitudesController : Controller
 
         solicitud.FechaActualizacion = DateTimeOffset.UtcNow;
 
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudEditar,
+            $"Servicios de {AuditoriaService.Ref(solicitud)} guardados.",
+            "Solicitud", solicitud.Id);
+
         await _context.SaveChangesAsync();
 
         TempData["Mensaje"] = "Servicios guardados.";
@@ -639,6 +666,11 @@ public class SolicitudesController : Controller
 
         solicitud.FechaActualizacion = DateTimeOffset.UtcNow;
 
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudEditar,
+            $"Alimentación de {AuditoriaService.Ref(solicitud)} guardada.",
+            "Solicitud", solicitud.Id);
+
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Resumen), new { id = solicitud.Id });
@@ -737,6 +769,11 @@ public class SolicitudesController : Controller
             Actor,
             "Solicitud enviada a Coordinación.");
 
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudEnviar,
+            $"Solicitud {AuditoriaService.Ref(solicitud)} enviada a Coordinación.",
+            "Solicitud", solicitud.Id);
+
         await _context.SaveChangesAsync();
 
         await _notificaciones.SolicitudEnviadaAsync(solicitud.Id);
@@ -780,6 +817,12 @@ public class SolicitudesController : Controller
             string.IsNullOrWhiteSpace(motivo)
                 ? "Cancelada por el solicitante."
                 : motivo.Trim());
+
+        _auditoria.Registrar(
+            AccionesAuditoria.SolicitudCancelar,
+            $"Solicitud {AuditoriaService.Ref(solicitud)} cancelada por el solicitante (estaba {estadoAnterior}).",
+            "Solicitud", solicitud.Id,
+            string.IsNullOrWhiteSpace(motivo) ? null : $"Motivo: {motivo.Trim()}");
 
         await _context.SaveChangesAsync();
 

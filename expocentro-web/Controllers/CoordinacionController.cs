@@ -22,17 +22,20 @@ public class CoordinacionController : Controller
     private readonly DisponibilidadService _disponibilidad;
     private readonly SolicitudEstadoService _estados;
     private readonly NotificacionService _notificaciones;
+    private readonly AuditoriaService _auditoria;
 
     public CoordinacionController(
         ApplicationDbContext context,
         DisponibilidadService disponibilidad,
         SolicitudEstadoService estados,
-        NotificacionService notificaciones)
+        NotificacionService notificaciones,
+        AuditoriaService auditoria)
     {
         _context = context;
         _disponibilidad = disponibilidad;
         _estados = estados;
         _notificaciones = notificaciones;
+        _auditoria = auditoria;
     }
 
     private string Actor => $"{User.ObtenerNombre()} (Coordinación)";
@@ -176,6 +179,11 @@ public class CoordinacionController : Controller
                 Actor,
                 "La solicitud fue tomada para revisión.");
 
+            _auditoria.Registrar(
+                AccionesAuditoria.CoordinacionRevisar,
+                $"Solicitud {AuditoriaService.Ref(solicitud)} tomada para revisión.",
+                "Solicitud", solicitud.Id);
+
             await _context.SaveChangesAsync();
 
             TempData["Mensaje"] = "La solicitud está ahora en revisión.";
@@ -224,6 +232,12 @@ public class CoordinacionController : Controller
             string.IsNullOrWhiteSpace(comentario)
                 ? "Solicitud aprobada."
                 : comentario.Trim());
+
+        _auditoria.Registrar(
+            AccionesAuditoria.CoordinacionAprobar,
+            $"Solicitud {AuditoriaService.Ref(solicitud)} aprobada; el salón quedó reservado.",
+            "Solicitud", solicitud.Id,
+            string.IsNullOrWhiteSpace(comentario) ? null : $"Comentario: {comentario.Trim()}");
 
         await _context.SaveChangesAsync();
 
@@ -279,6 +293,12 @@ public class CoordinacionController : Controller
             Actor,
             model.Motivo.Trim());
 
+        _auditoria.Registrar(
+            AccionesAuditoria.CoordinacionRechazar,
+            $"Solicitud {AuditoriaService.Ref(solicitud)} rechazada.",
+            "Solicitud", solicitud.Id,
+            $"Motivo: {model.Motivo.Trim()}");
+
         await _context.SaveChangesAsync();
 
         await _notificaciones.SolicitudResueltaAsync(
@@ -315,6 +335,12 @@ public class CoordinacionController : Controller
             Estados.Cancelada,
             Actor,
             motivo.Trim());
+
+        _auditoria.Registrar(
+            AccionesAuditoria.CoordinacionCancelar,
+            $"Evento {AuditoriaService.Ref(solicitud)} cancelado por Coordinación; el salón quedó liberado.",
+            "Solicitud", solicitud.Id,
+            $"Motivo: {motivo.Trim()}");
 
         await _context.SaveChangesAsync();
 

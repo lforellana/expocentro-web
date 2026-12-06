@@ -1,0 +1,173 @@
+@model AuditoriaViewModel
+@{
+    ViewData["Title"] = "Auditoría";
+
+    string UrlPagina(int pagina) => Url.Action("Index", new
+    {
+        categoria = Model.Categoria,
+        texto = Model.Texto,
+        desde = Model.Desde?.ToString("yyyy-MM-dd"),
+        hasta = Model.Hasta?.ToString("yyyy-MM-dd"),
+        entidad = Model.Entidad,
+        entidadId = Model.EntidadId,
+        pagina
+    })!;
+
+    // Color de la etiqueta según la acción (reutiliza los estilos de estados)
+    static string Clase(string accion) => accion switch
+    {
+        AccionesAuditoria.CoordinacionAprobar or AccionesAuditoria.SolicitudCrear
+            or AccionesAuditoria.EventoExternoCrear or AccionesAuditoria.SalonCrear
+            or AccionesAuditoria.UsuarioRegistro => "estado-aprobada",
+        AccionesAuditoria.CoordinacionRechazar or AccionesAuditoria.AccesoDenegado
+            or AccionesAuditoria.SesionRechazada => "estado-rechazada",
+        AccionesAuditoria.SolicitudEnviar or AccionesAuditoria.CoordinacionRevisar
+            or AccionesAuditoria.UsuarioRolEntra or AccionesAuditoria.UsuarioEditar => "estado-revision",
+        AccionesAuditoria.SolicitudEditar or AccionesAuditoria.EventoExternoEditar
+            or AccionesAuditoria.SalonEditar => "estado-enviada",
+        _ => "estado-borrador"
+    };
+
+    string? UrlEntidad(RegistroAuditoria r) => (r.Entidad, r.EntidadId) switch
+    {
+        ("Solicitud", int id) => Url.Action("Details", "Coordinacion", new { id }),
+        ("Usuario", int id) => Url.Action("Edit", "Usuarios", new { id }),
+        ("Salon", int id) => Url.Action("Edit", "Salones", new { id }),
+        _ => null
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Auditoría</h1>
+        <p>Registro de quién hizo qué y cuándo. Los registros no se pueden modificar ni borrar.</p>
+    </div>
+</div>
+
+@if (Model.EntidadId.HasValue)
+{
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-funnel"></i>
+        <span>Mostrando solo el historial de este registro (@Model.Entidad #@Model.EntidadId).</span>
+        <a class="ms-auto" asp-action="Index">Ver todo</a>
+    </div>
+}
+
+<form method="get" asp-action="Index" class="ex-card ex-card-body mb-3 py-3">
+    <input type="hidden" name="entidad" value="@Model.Entidad" />
+    <input type="hidden" name="entidadId" value="@Model.EntidadId" />
+    <div class="row g-2 align-items-end">
+        <div class="col-lg-4">
+            <label class="form-label small" for="texto">Buscar</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input class="form-control" id="texto" name="texto" value="@Model.Texto" placeholder="Usuario, correo, código, descripción o IP" />
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <label class="form-label small" for="categoria">Tipo de acción</label>
+            <select class="form-select" id="categoria" name="categoria">
+                <option value="">Todas</option>
+                @foreach (var (clave, nombre) in AccionesAuditoria.Categorias)
+                {
+                    <option value="@clave" selected="@(clave == Model.Categoria)">@nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small" for="desde">Desde</label>
+            <input type="date" class="form-control px-2" id="desde" name="desde" value="@Model.Desde?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small" for="hasta">Hasta</label>
+            <input type="date" class="form-control px-2" id="hasta" name="hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-lg-1 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1" title="Filtrar"><i class="bi bi-funnel"></i></button>
+            @if (Model.HayFiltros)
+            {
+                <a class="btn btn-light" asp-action="Index" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+            }
+        </div>
+    </div>
+</form>
+
+<section class="ex-card">
+    @if (Model.Total == 0)
+    {
+        <div class="ex-card-body text-center text-muted py-5">
+            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+            No hay registros @(Model.HayFiltros ? "con esos filtros" : "todavía").
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-ex">
+                <thead>
+                    <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Descripción</th><th class="text-end">IP</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Registros)
+                    {
+                        var local = Fechas.ALocal(r.Fecha);
+                        var url = UrlEntidad(r);
+                        <tr>
+                            <td class="text-nowrap">
+                                <div>@local.ToString("dd/MM/yyyy")</div>
+                                <div class="small text-muted">@local.ToString("hh:mm:ss tt")</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@r.UsuarioNombre</div>
+                                @if (!string.IsNullOrEmpty(r.UsuarioCorreo))
+                                {
+                                    <div class="small text-muted">@r.UsuarioCorreo</div>
+                                }
+                            </td>
+                            <td><span class="estado @Clase(r.Accion)">@AccionesAuditoria.Nombre(r.Accion)</span></td>
+                            <td style="min-width: 260px">
+                                <div>@r.Descripcion</div>
+                                @if (!string.IsNullOrEmpty(r.Detalle))
+                                {
+                                    <div class="small text-muted mt-1" style="white-space: pre-line">@r.Detalle</div>
+                                }
+                                @if (r.EntidadId.HasValue)
+                                {
+                                    <div class="small mt-1 d-flex gap-3">
+                                        @if (url != null)
+                                        {
+                                            <a href="@url">Abrir</a>
+                                        }
+                                        @if (!Model.EntidadId.HasValue)
+                                        {
+                                            <a asp-action="Index" asp-route-entidad="@r.Entidad" asp-route-entidadId="@r.EntidadId">Historial</a>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                            <td class="text-end small text-muted text-nowrap">@r.DireccionIp</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 border-top">
+            <span class="small text-muted">
+                Mostrando @Model.PrimerRegistro–@Model.UltimoRegistro de @Model.Total registro(s)
+            </span>
+            @if (Model.TotalPaginas > 1)
+            {
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-light @(Model.Pagina <= 1 ? "disabled" : "")" href="@UrlPagina(Model.Pagina - 1)">
+                        <i class="bi bi-chevron-left"></i> Anterior
+                    </a>
+                    <span class="small align-self-center">Página @Model.Pagina de @Model.TotalPaginas</span>
+                    <a class="btn btn-sm btn-light @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")" href="@UrlPagina(Model.Pagina + 1)">
+                        Siguiente <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</section>
