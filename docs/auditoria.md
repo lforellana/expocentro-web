@@ -14,6 +14,7 @@ consulta en **Administración → Auditoría**.
 | Usuarios | Registro automático en el primer inicio de sesión, rol actualizado desde Entra ID, cambios hechos por un administrador |
 | Salones | Creación y modificación |
 | Archivos adjuntos | Archivo adjuntado (con tipo, tamaño y SHA-256) y archivo eliminado |
+| Tickets | Creación, comentarios y notas internas, cancelación por el solicitante, adjuntos subidos y eliminados |
 
 Cada registro guarda:
 

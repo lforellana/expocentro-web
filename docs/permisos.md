@@ -34,6 +34,10 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Ver bandeja de Coordinación | ❌ | ❌ | ✅ | ✅ |
 | Tomar en revisión / aprobar / rechazar | ❌ | ❌ | ✅ | ✅ |
 | Registrar y editar eventos externos | ❌ | ❌ | ✅ | ✅ |
+| Crear tickets a TI, Marketing o Servicios Generales | ❌ | ✅ | ✅ | ✅ |
+| Ver un ticket, comentarlo y adjuntar archivos | ❌ | 🔒 propios y de su área si es agente | 🔒 propios y de su área si es agente | ✅ todos |
+| Notas internas en un ticket | ❌ | 🔒 agente del área | 🔒 agente del área | ✅ |
+| Cancelar un ticket | ❌ | 🔒 propio, mientras no esté resuelto | 🔒 propio | 🔒 propio |
 | Administrar usuarios (rol, departamento, activo) | ❌ | ❌ | ❌ | ✅ |
 | Administrar salones (capacidad, salones combinados, activo) | ❌ | ❌ | ❌ | ✅ |
 | Consultar la bitácora de auditoría | ❌ | ❌ | ❌ | ✅ |
@@ -48,6 +52,11 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 - Los adjuntos siguen la misma regla: si alguien pide un archivo de una solicitud ajena, recibe 404
   (`AdjuntosController.PuedeAcceder`). En una solicitud cancelada o rechazada ya no se pueden subir
   ni eliminar archivos.
+- **Tickets:** quien ve un ticket lo decide `TicketService.VisiblesAsync`. Lo ve el solicitante, los
+  agentes activos del área (tabla `AgentesArea`) y el Administrador. Ser Coordinador de eventos no da
+  acceso a los tickets. Para cualquier otro usuario, un ticket ajeno o sus adjuntos responden 404.
+  Las notas internas (`EsInterno`) se filtran en el servidor, así que el solicitante nunca las
+  recibe.
 - Todo cambio de estado queda en `HistorialEstadosSolicitud` con el nombre de quien lo hizo.
 - Un administrador no puede quitarse a sí mismo el rol de administrador ni desactivarse.
 

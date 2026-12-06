@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Expocentro.Web.Data;
 using Expocentro.Web.Models;
 using Expocentro.Web.Seguridad;
@@ -49,23 +48,14 @@ public class AdjuntosController : Controller
         if (cantidad >= ValidadorArchivos.MaximoPorSolicitud)
             return Volver(solicitud, error: $"La solicitud ya tiene el máximo de {ValidadorArchivos.MaximoPorSolicitud} archivos.");
 
-        await using var memoria = new MemoryStream();
-
-        // Nunca leer más del máximo, aunque el navegador mienta sobre el tamaño
-        await using (var origen = archivo.OpenReadStream())
-        {
-            await origen.CopyToAsync(memoria);
-        }
-
-        memoria.Position = 0;
-
-        var validacion = ValidadorArchivos.Validar(archivo.FileName, memoria.Length, memoria);
+        var leido = await ArchivoSubido.LeerAsync(archivo);
+        var validacion = leido.Validacion;
 
         if (!validacion.EsValido)
             return Volver(solicitud, error: validacion.Error);
 
-        var contenido = memoria.ToArray();
-        var hash = Convert.ToHexStringLower(SHA256.HashData(contenido));
+        var contenido = leido.Contenido;
+        var hash = leido.HashSha256;
 
         if (await _context.AdjuntosSolicitud.AnyAsync(x =>
                 x.SolicitudEventoId == solicitudId && x.HashSha256 == hash))

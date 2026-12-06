@@ -28,6 +28,7 @@ builder.Services.AddScoped<UsuarioSincronizacionService>();
 builder.Services.AddScoped<DisponibilidadService>();
 builder.Services.AddScoped<SolicitudEstadoService>();
 builder.Services.AddScoped<AuditoriaService>();
+builder.Services.AddScoped<Expocentro.Web.Services.Tickets.TicketService>();
 
 // ============================
 // NOTIFICACIONES POR CORREO

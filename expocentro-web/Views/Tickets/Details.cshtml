@@ -1,0 +1,260 @@
+@model TicketDetalleViewModel
+@{
+    var t = Model.Ticket;
+    var area = t.CategoriaTicket.AreaServicio;
+    var estado = t.EstadoTicket.Nombre;
+    ViewData["Title"] = t.Titulo;
+
+    var ahora = DateTimeOffset.UtcNow;
+    var vencido = TicketEstados.Abiertos.Contains(estado) && t.FechaLimite < ahora;
+
+    string Tamano(long bytes) => bytes >= 1024 * 1024
+        ? $"{bytes / 1024.0 / 1024.0:0.#} MB"
+        : $"{Math.Max(1, bytes / 1024.0):0} KB";
+
+    string Fecha(DateTimeOffset f) => Fechas.ALocal(f).ToString("dd/MM/yyyy hh:mm tt");
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">
+            <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Mis tickets</a>
+            · @t.Codigo
+        </div>
+        <h1>@t.Titulo</h1>
+        <p><i class="bi @area.Icono me-1"></i>@area.Nombre · @t.CategoriaTicket.Nombre</p>
+    </div>
+    <partial name="_TicketEstado" model="estado" />
+</div>
+
+<partial name="_Alertas" />
+
+<div class="row g-4">
+    <div class="col-xl-8">
+
+        <section class="ex-card mb-4">
+            <div class="ex-card-header">
+                <h2><i class="bi bi-chat-left-text text-primary me-2"></i>Descripción</h2>
+                <span class="text-muted small">@t.SolicitanteUsuario.Nombre · @Fecha(t.FechaCreacion)</span>
+            </div>
+            <div class="ex-card-body">
+                <p class="mb-0" style="white-space: pre-line">@t.Descripcion</p>
+            </div>
+        </section>
+
+        <section class="ex-card mb-4" id="conversacion">
+            <div class="ex-card-header">
+                <h2><i class="bi bi-chat-dots text-primary me-2"></i>Conversación</h2>
+                <span class="text-muted small">@Model.Comentarios.Count</span>
+            </div>
+            <div class="ex-card-body">
+                @if (!Model.Comentarios.Any())
+                {
+                    <p class="text-muted">Todavía no hay comentarios.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-4">
+                        @foreach (var c in Model.Comentarios)
+                        {
+                            var propio = c.UsuarioId == Model.UsuarioActualId;
+                            <li class="mb-3 p-3 rounded @(c.EsInterno ? "bg-soft-warning" : propio ? "bg-soft-primary" : "bg-soft-secondary")">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">
+                                        @c.Usuario.Nombre
+                                        @if (c.EsInterno)
+                                        {
+                                            <span class="ms-1"><i class="bi bi-lock"></i> Nota interna</span>
+                                        }
+                                    </span>
+                                    <span class="text-muted">@Fecha(c.Fecha)</span>
+                                </div>
+                                <div style="white-space: pre-line">@c.Texto</div>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (Model.PuedeComentar)
+                {
+                    <form asp-action="Comentar" asp-route-id="@t.Id" method="post">
+                        <label class="form-label" for="texto">Agregar comentario</label>
+                        <textarea class="form-control mb-2" id="texto" name="texto" rows="3" maxlength="4000" required
+                                  placeholder="@(Model.EsSolicitante ? "Agrega información o pregunta por el avance." : "Responde al solicitante o deja una nota.")"></textarea>
+                        <div class="d-flex align-items-center gap-3">
+                            @if (Model.EsAgente)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="interno" value="true" id="interno" />
+                                    <label class="form-check-label small" for="interno">Nota interna (el solicitante no la ve)</label>
+                                </div>
+                            }
+                            <button type="submit" class="btn btn-primary ms-auto"><i class="bi bi-send me-1"></i> Enviar</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">El ticket está @estado.ToLower(); ya no acepta comentarios.</p>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+
+        <section class="ex-card mb-4">
+            <div class="ex-card-header">
+                <h2><i class="bi bi-info-circle text-primary me-2"></i>Datos</h2>
+            </div>
+            <div class="ex-card-body">
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted fw-normal">Prioridad</dt>
+                    <dd class="col-7"><span class="estado @TicketEstados.ClasePrioridad(t.PrioridadTicket.Nombre)">@t.PrioridadTicket.Nombre</span></dd>
+
+                    <dt class="col-5 text-muted fw-normal">Fecha límite</dt>
+                    <dd class="col-7 @(vencido ? "text-danger fw-semibold" : "")">
+                        @Fecha(t.FechaLimite)
+                        @if (vencido)
+                        {
+                            <div><i class="bi bi-alarm"></i> Fuera de tiempo</div>
+                        }
+                    </dd>
+
+                    <dt class="col-5 text-muted fw-normal">Atiende</dt>
+                    <dd class="col-7">@(t.AsignadoUsuario?.Nombre ?? "Sin asignar")</dd>
+
+                    <dt class="col-5 text-muted fw-normal">Solicitante</dt>
+                    <dd class="col-7">@t.SolicitanteUsuario.Nombre<div class="text-muted">@t.Departamento.Nombre</div></dd>
+
+                    @if (t.SolicitudEvento != null)
+                    {
+                        <dt class="col-5 text-muted fw-normal">Evento</dt>
+                        <dd class="col-7">
+                            @{
+                                var evento = t.SolicitudEvento;
+                                var urlEvento = evento.SolicitanteUsuarioId == Model.UsuarioActualId && evento.TipoEvento == TipoEvento.Interno
+                                    ? Url.Action("Details", "Solicitudes", new { id = evento.Id })
+                                    : User.EsCoordinador() ? Url.Action("Details", "Coordinacion", new { id = evento.Id }) : null;
+                            }
+                            @if (urlEvento != null)
+                            {
+                                <a href="@urlEvento">@evento.NombreEvento</a>
+                            }
+                            else
+                            {
+                                @evento.NombreEvento
+                            }
+                            <div class="text-muted">@evento.Codigo · @evento.FechaHoraInicio.ToString("dd/MM/yyyy")</div>
+                        </dd>
+                    }
+
+                    @if (t.FechaResolucion != null)
+                    {
+                        <dt class="col-5 text-muted fw-normal">Resuelto</dt>
+                        <dd class="col-7">@Fecha(t.FechaResolucion.Value)</dd>
+                    }
+                </dl>
+            </div>
+        </section>
+
+        <section class="ex-card mb-4" id="adjuntos">
+            <div class="ex-card-header">
+                <h2><i class="bi bi-paperclip text-primary me-2"></i>Archivos</h2>
+                <span class="text-muted small">@Model.Adjuntos.Count de @ValidadorArchivos.MaximoPorSolicitud</span>
+            </div>
+            <div class="ex-card-body">
+                @if (!Model.Adjuntos.Any())
+                {
+                    <p class="text-muted small">Sin archivos adjuntos.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var a in Model.Adjuntos)
+                        {
+                            <li class="list-group-item d-flex align-items-center gap-2 px-0">
+                                <i class="bi @(a.TipoContenido == "application/pdf" ? "bi-file-earmark-pdf text-danger" : "bi-file-earmark-image text-primary") fs-5"></i>
+                                <div class="flex-grow-1 text-break small">
+                                    <a asp-action="DescargarAdjunto" asp-route-id="@a.Id" class="fw-semibold">@a.NombreArchivo</a>
+                                    <div class="text-muted">@Tamano(a.TamanoBytes) · @a.SubidoPor</div>
+                                </div>
+                                @if (Model.PuedeEliminar(a))
+                                {
+                                    <form asp-action="EliminarAdjunto" asp-route-id="@a.Id" method="post"
+                                          data-confirmar="¿Eliminar el archivo «@a.NombreArchivo»?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (Model.PuedeSubir)
+                {
+                    <form asp-action="SubirAdjunto" asp-route-id="@t.Id" method="post" enctype="multipart/form-data">
+                        <div class="input-group input-group-sm">
+                            <input type="file" name="archivo" class="form-control" accept="@ValidadorArchivos.AtributoAccept" required />
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-upload"></i></button>
+                        </div>
+                        <div class="form-text">@ValidadorArchivos.ExtensionesTexto · máx. @(ValidadorArchivos.TamanoMaximoBytes / 1024 / 1024) MB</div>
+                    </form>
+                }
+            </div>
+        </section>
+
+        <section class="ex-card">
+            <div class="ex-card-header">
+                <h2><i class="bi bi-clock-history text-primary me-2"></i>Historial</h2>
+            </div>
+            <div class="ex-card-body">
+                <ul class="timeline">
+                    @foreach (var h in t.HistorialEstados.OrderByDescending(x => x.Fecha).ThenByDescending(x => x.Id))
+                    {
+                        <li>
+                            <span class="timeline-dot @TicketEstados.ClaseBadge(h.EstadoTicket.Nombre)">
+                                <i class="bi @TicketEstados.Icono(h.EstadoTicket.Nombre)"></i>
+                            </span>
+                            <div class="fw-semibold">@h.EstadoTicket.Nombre</div>
+                            @if (!string.IsNullOrWhiteSpace(h.Comentario))
+                            {
+                                <div class="small">@h.Comentario</div>
+                            }
+                            <div class="timeline-meta">@Fecha(h.Fecha) · @h.Usuario.Nombre</div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        @if (Model.PuedeCancelar)
+        {
+            <div class="text-center mt-3">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalCancelarTicket">
+                    <i class="bi bi-slash-circle me-1"></i> Cancelar ticket
+                </button>
+            </div>
+
+            <div class="modal fade" id="modalCancelarTicket" tabindex="-1" aria-labelledby="modalCancelarTicketTitulo" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" asp-action="Cancelar" asp-route-id="@t.Id" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="modalCancelarTicketTitulo">Cancelar ticket</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="text-muted">El área dejará de atenderlo. Esta acción no se puede deshacer.</p>
+                            <label class="form-label" for="motivoTicket">Motivo (opcional)</label>
+                            <textarea class="form-control" id="motivoTicket" name="motivo" rows="3" maxlength="500"></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Volver</button>
+                            <button type="submit" class="btn btn-danger"><i class="bi bi-slash-circle me-1"></i> Cancelar ticket</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>

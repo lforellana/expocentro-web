@@ -1,0 +1,105 @@
+@model TicketCreateViewModel
+@{
+    ViewData["Title"] = $"Nuevo ticket · {Model.Area!.Nombre}";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">
+            <a asp-action="Create" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Elegir otra área</a>
+        </div>
+        <h1><i class="bi @Model.Area.Icono text-primary me-2"></i>Ticket para @Model.Area.Nombre</h1>
+        <p>@Model.Area.Descripcion</p>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="AreaServicioId" />
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <section class="ex-card mb-4">
+                <div class="ex-card-body">
+                    <h2 class="ex-section-title"><i class="bi bi-chat-left-text"></i> ¿Qué necesitas?</h2>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoriaTicketId" class="form-label"></label>
+                        <select asp-for="CategoriaTicketId" asp-items="Model.Categorias" class="form-select">
+                            <option value="0">Seleccione…</option>
+                        </select>
+                        <span asp-validation-for="CategoriaTicketId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Titulo" class="form-label"></label>
+                        <input asp-for="Titulo" class="form-control" maxlength="150" placeholder="Ej.: La impresora del segundo piso no imprime" autofocus />
+                        <span asp-validation-for="Titulo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="Descripcion" class="form-label"></label>
+                        <textarea asp-for="Descripcion" class="form-control" rows="6" maxlength="4000"
+                                  placeholder="Describe el problema o lo que necesitas, desde cuándo pasa y cualquier detalle útil."></textarea>
+                        <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ex-card mb-4">
+                <div class="ex-card-body">
+                    <h2 class="ex-section-title"><i class="bi bi-flag"></i> Prioridad</h2>
+                    <div class="row g-2">
+                        @foreach (var p in Model.Prioridades)
+                        {
+                            <div class="col-6 col-md-3">
+                                <input type="radio" class="btn-check" name="PrioridadTicketId" id="prioridad-@p.Id" value="@p.Id"
+                                       checked="@(p.Id == Model.PrioridadTicketId)" />
+                                <label class="btn btn-outline-secondary w-100 text-start" for="prioridad-@p.Id">
+                                    <span class="fw-semibold d-block">@p.Nombre</span>
+                                    <span class="small">Respuesta en @(p.HorasRespuesta >= 24 ? $"{p.HorasRespuesta / 24} día(s)" : $"{p.HorasRespuesta} h")</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="PrioridadTicketId" class="text-danger small"></span>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xl-4">
+            <section class="ex-card mb-4">
+                <div class="ex-card-body">
+                    <h2 class="ex-section-title"><i class="bi bi-calendar-event"></i> Evento</h2>
+                    <label asp-for="SolicitudEventoId" class="form-label"></label>
+                    <select asp-for="SolicitudEventoId" asp-items="Model.Eventos" class="form-select">
+                        <option value="">Ninguno</option>
+                    </select>
+                    <div class="form-text">Si lo que pides es para un evento (arte, soporte técnico, montaje…).</div>
+                    <span asp-validation-for="SolicitudEventoId" class="text-danger small"></span>
+                </div>
+            </section>
+
+            <section class="ex-card mb-4">
+                <div class="ex-card-body">
+                    <h2 class="ex-section-title"><i class="bi bi-paperclip"></i> Adjunto</h2>
+                    <label asp-for="Archivo" class="form-label"></label>
+                    <input asp-for="Archivo" type="file" class="form-control" accept="@ValidadorArchivos.AtributoAccept" />
+                    <div class="form-text">
+                        @ValidadorArchivos.ExtensionesTexto · máximo @(ValidadorArchivos.TamanoMaximoBytes / 1024 / 1024) MB. Podrás agregar más después.
+                    </div>
+                    <span asp-validation-for="Archivo" class="text-danger small"></span>
+                </div>
+            </section>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                <i class="bi bi-send me-1"></i> Enviar ticket
+            </button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
