@@ -2,6 +2,7 @@ using Expocentro.Web.Data;
 using Expocentro.Web.Models;
 using Expocentro.Web.Seguridad;
 using Expocentro.Web.Services;
+using Expocentro.Web.Services.Notificaciones;
 using Expocentro.Web.Services.Tickets;
 using Expocentro.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -20,12 +21,18 @@ public class TicketsController : Controller
     private readonly ApplicationDbContext _context;
     private readonly TicketService _tickets;
     private readonly AuditoriaService _auditoria;
+    private readonly TicketNotificacionService _avisos;
 
-    public TicketsController(ApplicationDbContext context, TicketService tickets, AuditoriaService auditoria)
+    public TicketsController(
+        ApplicationDbContext context,
+        TicketService tickets,
+        AuditoriaService auditoria,
+        TicketNotificacionService avisos)
     {
         _context = context;
         _tickets = tickets;
         _auditoria = auditoria;
+        _avisos = avisos;
     }
 
     private int UsuarioId => User.ObtenerUsuarioId();
@@ -173,6 +180,8 @@ public class TicketsController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _avisos.TicketCreadoAsync(ticket.Id);
+
         TempData["Mensaje"] = $"Ticket {ticket.Codigo} creado. El área de {model.Area.Nombre} lo atenderá.";
 
         return RedirectToAction(nameof(Details), new { id = ticket.Id });
@@ -310,6 +319,10 @@ public class TicketsController : Controller
 
         await _context.SaveChangesAsync();
 
+        // Las notas internas no se avisan: el solicitante no debe enterarse de ellas
+        if (!esInterno)
+            await _avisos.TicketComentarioAsync(ticket.Id, texto, delSolicitante: ticket.SolicitanteUsuarioId == UsuarioId);
+
         return Volver(id, mensaje: esInterno ? "Nota interna agregada."
             : reactivado ? "Comentario agregado. El ticket volvió a En proceso." : "Comentario agregado.");
     }
@@ -345,6 +358,8 @@ public class TicketsController : Controller
             motivo == null ? null : $"Motivo: {motivo}");
 
         await _context.SaveChangesAsync();
+
+        await _avisos.TicketCanceladoPorSolicitanteAsync(ticket.Id, motivo);
 
         return Volver(id, mensaje: "El ticket fue cancelado.");
     }
@@ -575,6 +590,8 @@ public class TicketsController : Controller
 
         await _context.SaveChangesAsync();
 
+        await _avisos.TicketAsignadoAsync(ticket.Id);
+
         return Volver(id, mensaje: destino.Id == UsuarioId ? "Tomaste el ticket." : $"Ticket asignado a {destino.Nombre}.");
     }
 
@@ -617,6 +634,8 @@ public class TicketsController : Controller
             comentario);
 
         await _context.SaveChangesAsync();
+
+        await _avisos.TicketCambioEstadoAsync(ticket.Id, estado, comentario);
 
         return Volver(id, mensaje: $"El ticket pasó a {estado}.");
     }
@@ -689,6 +708,8 @@ public class TicketsController : Controller
             comentario);
 
         await _context.SaveChangesAsync();
+
+        await _avisos.TicketConfirmadoAsync(ticket.Id, resuelto, comentario);
 
         return Volver(id, mensaje: resuelto ? "¡Gracias! El ticket quedó cerrado." : "El ticket se reabrió y volvió al área.");
     }

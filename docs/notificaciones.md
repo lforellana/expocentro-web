@@ -5,11 +5,33 @@ de Entra ID del inicio de sesión (*Sistema Integrado CCIC*).
 
 ## Cuándo se envía un correo
 
+### Solicitudes de eventos
+
 | Evento | Destinatarios |
 |---|---|
 | Un solicitante **envía** una solicitud | Coordinación |
 | Coordinación **aprueba**, **rechaza** o **cancela** una solicitud interna | El solicitante (con el comentario o motivo) |
 | El solicitante **cancela** una solicitud ya enviada | Coordinación |
+
+### Tickets (TI, Marketing, Servicios Generales…)
+
+| Evento | Destinatarios |
+|---|---|
+| Se **crea** un ticket | El **área**: su buzón (*Áreas de servicio → Buzón de notificaciones*) o, si no tiene, sus agentes activos |
+| Se **asigna** un ticket | El agente asignado |
+| El área lo **resuelve**, lo pone **en espera**, lo **cierra** o lo **cancela** | El solicitante (con la solución, lo que se necesita o el motivo) |
+| El solicitante **confirma** la solución | El agente asignado |
+| El solicitante lo **reabre** o lo **cancela** | El agente asignado o, si nadie lo tomó, el área |
+| **Comentario** del solicitante | El agente asignado o el área |
+| **Comentario** de un agente | El solicitante |
+
+- **Nunca** se avisa a quien hizo la acción. Por ejemplo, un agente que toma un ticket no recibe el
+  correo "Te asignaron un ticket".
+- Las **notas internas** no generan correo.
+- Los correos de tickets salen del mismo buzón remitente que los de eventos.
+- Lo implementa `Services/Notificaciones/TicketNotificacionService.cs`.
+
+### Quién es «Coordinación» en los correos de eventos
 
 **Coordinación** = los correos de `Notificaciones:CorreosCoordinacion` (por ejemplo, una lista de
 distribución) **más** los usuarios activos con rol *Coordinador* en la pantalla *Usuarios*.
