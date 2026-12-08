@@ -181,51 +181,68 @@ public class NotificacionService
 /// <summary>HTML del correo, con estilos en línea para que se vea bien en Outlook.</summary>
 public static class PlantillaCorreo
 {
+    /// <summary>Correo de una solicitud de evento.</summary>
     public static string Generar(
         string titulo,
         string texto,
         SolicitudEvento s,
         string? comentario,
         string enlace,
+        string textoBoton) =>
+        Generar("Gestión de eventos", titulo, texto, new (string, string?)[]
+        {
+            ("Evento", s.NombreEvento),
+            ("Código", s.Codigo),
+            ("Salón", s.Salon?.Nombre),
+            ("Fecha", Fechas.Rango(s.FechaHoraInicio, s.FechaHoraFin)),
+            ("Personas", s.CantidadPersonas.ToString()),
+            ("Departamento", s.DepartamentoCargo?.Nombre),
+            ("Solicitante", s.SolicitanteUsuario?.Nombre)
+        }, comentario, "Comentario", enlace, textoBoton);
+
+    /// <summary>
+    /// Correo genérico: título, texto, tabla de datos (las filas sin valor se
+    /// omiten), comentario opcional y botón al detalle en la app.
+    /// </summary>
+    public static string Generar(
+        string seccion,
+        string titulo,
+        string texto,
+        IEnumerable<(string Etiqueta, string? Valor)> filas,
+        string? comentario,
+        string etiquetaComentario,
+        string enlace,
         string textoBoton)
     {
         var e = HtmlEncoder.Default;
         var html = new StringBuilder();
 
-        void Fila(string etiqueta, string? valor)
-        {
-            if (string.IsNullOrWhiteSpace(valor)) return;
-            html.Append($"<tr><td style=\"padding:6px 12px 6px 0;color:#667085;white-space:nowrap;vertical-align:top\">{e.Encode(etiqueta)}</td>")
-                .Append($"<td style=\"padding:6px 0;color:#101828;font-weight:600\">{e.Encode(valor)}</td></tr>");
-        }
-
         html.Append("<div style=\"background:#f4f6fa;padding:24px 12px;font-family:Segoe UI,Arial,sans-serif\">")
             .Append("<div style=\"max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e7ec\">")
-            .Append("<div style=\"background:#0f2340;color:#ffffff;padding:16px 24px;font-size:15px;font-weight:700;letter-spacing:.04em\">EXPOCENTRO <span style=\"font-weight:400;color:#8ea3c2\">· Gestión de eventos</span></div>")
+            .Append($"<div style=\"background:#0f2340;color:#ffffff;padding:16px 24px;font-size:15px;font-weight:700;letter-spacing:.04em\">EXPOCENTRO <span style=\"font-weight:400;color:#8ea3c2\">· {e.Encode(seccion)}</span></div>")
             .Append("<div style=\"padding:24px\">")
             .Append($"<h1 style=\"font-size:20px;margin:0 0 8px;color:#101828\">{e.Encode(titulo)}</h1>")
             .Append($"<p style=\"margin:0 0 16px;color:#475467;font-size:14px\">{e.Encode(texto)}</p>")
             .Append("<table style=\"border-collapse:collapse;font-size:14px;width:100%\">");
 
-        Fila("Evento", s.NombreEvento);
-        Fila("Código", s.Codigo);
-        Fila("Salón", s.Salon?.Nombre);
-        Fila("Fecha", Fechas.Rango(s.FechaHoraInicio, s.FechaHoraFin));
-        Fila("Personas", s.CantidadPersonas.ToString());
-        Fila("Departamento", s.DepartamentoCargo?.Nombre);
-        Fila("Solicitante", s.SolicitanteUsuario?.Nombre);
+        foreach (var (etiqueta, valor) in filas)
+        {
+            if (string.IsNullOrWhiteSpace(valor)) continue;
+            html.Append($"<tr><td style=\"padding:6px 12px 6px 0;color:#667085;white-space:nowrap;vertical-align:top\">{e.Encode(etiqueta)}</td>")
+                .Append($"<td style=\"padding:6px 0;color:#101828;font-weight:600\">{e.Encode(valor)}</td></tr>");
+        }
 
         html.Append("</table>");
 
         if (!string.IsNullOrWhiteSpace(comentario))
         {
-            html.Append("<div style=\"margin-top:16px;padding:12px 14px;background:#f9fafb;border-left:3px solid #1d5fc4;border-radius:4px;font-size:14px;color:#344054\">")
-                .Append($"<div style=\"font-size:12px;color:#667085;margin-bottom:4px\">Comentario</div>{e.Encode(comentario)}</div>");
+            html.Append("<div style=\"margin-top:16px;padding:12px 14px;background:#f9fafb;border-left:3px solid #1d5fc4;border-radius:4px;font-size:14px;color:#344054;white-space:pre-line\">")
+                .Append($"<div style=\"font-size:12px;color:#667085;margin-bottom:4px\">{e.Encode(etiquetaComentario)}</div>{e.Encode(comentario)}</div>");
         }
 
         html.Append($"<div style=\"margin-top:24px\"><a href=\"{e.Encode(enlace)}\" style=\"background:#1d5fc4;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;display:inline-block\">{e.Encode(textoBoton)}</a></div>")
             .Append("</div>")
-            .Append("<div style=\"padding:12px 24px;border-top:1px solid #e4e7ec;font-size:12px;color:#98a2b3\">Mensaje automático del sistema de gestión de eventos de la CCIC. No responda a este correo.</div>")
+            .Append("<div style=\"padding:12px 24px;border-top:1px solid #e4e7ec;font-size:12px;color:#98a2b3\">Mensaje automático del sistema de la CCIC. No responda a este correo; responda desde la app.</div>")
             .Append("</div></div>");
 
         return html.ToString();

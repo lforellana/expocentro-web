@@ -44,6 +44,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<ColaCorreos>();
 builder.Services.AddHostedService<CorreoBackgroundService>();
 builder.Services.AddScoped<NotificacionService>();
+builder.Services.AddScoped<TicketNotificacionService>();
 
 var notificaciones = builder.Configuration
     .GetSection("Notificaciones").Get<NotificacionesOptions>() ?? new();
