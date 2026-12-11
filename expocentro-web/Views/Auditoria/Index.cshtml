@@ -88,10 +88,10 @@
             <input type="date" class="form-control px-2" id="hasta" name="hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")" />
         </div>
         <div class="col-lg-1 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1" title="Filtrar"><i class="bi bi-funnel"></i></button>
+            <button type="submit" class="btn btn-primary flex-grow-1" title="Filtrar" aria-label="Filtrar"><i class="bi bi-funnel"></i></button>
             @if (Model.HayFiltros)
             {
-                <a class="btn btn-light" asp-action="Index" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+                <a class="btn btn-light" asp-action="Index" title="Limpiar filtros" aria-label="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
             }
         </div>
     </div>

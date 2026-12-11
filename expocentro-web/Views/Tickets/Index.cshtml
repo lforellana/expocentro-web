@@ -57,7 +57,7 @@
                         var vencido = TicketEstados.Abiertos.Contains(t.Estado) && t.FechaLimite < ahora;
                         <tr data-href="@Url.Action("Details", new { id = t.Id })">
                             <td>
-                                <div class="fw-semibold">@t.Titulo</div>
+                                <a class="fw-semibold fila-enlace d-block" asp-action="Details" asp-route-id="@t.Id">@t.Titulo</a>
                                 <div class="small text-muted">@t.Codigo</div>
                             </td>
                             <td>

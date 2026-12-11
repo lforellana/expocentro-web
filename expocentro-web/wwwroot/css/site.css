@@ -53,8 +53,38 @@ body {
 .form-control, .form-select { border-radius: 10px; padding: .55rem .8rem; }
 .form-control:focus, .form-select:focus {
     border-color: var(--ex-primary);
-    box-shadow: 0 0 0 .2rem rgba(29, 95, 196, .15);
+    box-shadow: 0 0 0 .2rem rgba(29, 95, 196, .35);
 }
+
+/* =================================================
+   ACCESIBILIDAD
+   ================================================= */
+
+/* Foco visible al navegar con teclado (no aparece al hacer clic con el mouse) */
+:focus-visible {
+    outline: 3px solid var(--ex-primary);
+    outline-offset: 2px;
+}
+.btn:focus-visible { outline: 3px solid var(--ex-primary); outline-offset: 2px; }
+/* Sobre el fondo oscuro del menú y la barra superior el foco va en ámbar */
+.app-sidebar :focus-visible,
+.app-topbar :focus-visible,
+.hero :focus-visible { outline-color: #fdb022; }
+
+/* Enlace "Saltar al contenido": oculto hasta que recibe el foco */
+.saltar-contenido {
+    position: absolute; left: 1rem; top: -4rem; z-index: 2000;
+    background: var(--ex-surface); color: var(--ex-text);
+    padding: .6rem 1rem; border-radius: 10px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(16,24,40,.2);
+    transition: top .15s;
+}
+.saltar-contenido:focus { top: 1rem; }
+.app-content:focus { outline: none; }
+
+/* Enlace dentro de una fila clicable: se ve como texto pero funciona con teclado */
+.fila-enlace { color: inherit; text-decoration: none; }
+.fila-enlace:hover { color: var(--ex-primary); text-decoration: underline; }
 .form-label { font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
 .form-text { font-size: .8rem; }
 
@@ -119,7 +149,7 @@ body {
     font-size: .7rem;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: #7389a8;
+    color: #8ea3c2;
     padding: 1rem .75rem .4rem;
     font-weight: 600;
 }
@@ -139,7 +169,7 @@ body {
 .app-nav a.active { background: var(--ex-primary); color: #fff; }
 .app-nav .nav-count {
     margin-left: auto;
-    background: #f79009;
+    background: #b54708;
     color: #fff;
     font-size: .72rem;
     border-radius: 20px;
@@ -203,9 +233,14 @@ body {
         left: 0; top: 0;
         z-index: 1040;
         transform: translateX(-100%);
-        transition: transform .2s ease;
+        /* Cerrado también queda fuera del orden del teclado (visibility) */
+        visibility: hidden;
+        transition: transform .2s ease, visibility 0s linear .2s;
     }
-    .app-sidebar.abierto { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,.3); }
+    .app-sidebar.abierto {
+        transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,.3);
+        visibility: visible; transition: transform .2s ease;
+    }
     .app-topbar { display: flex; }
     .app-content { padding: 1.25rem 1rem; }
     .app-footer { padding: 1rem; }
@@ -244,7 +279,7 @@ body {
 }
 .ex-card-body { padding: 1.5rem; }
 .ex-card-header {
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; flex-wrap: wrap; gap: .25rem .75rem; justify-content: space-between; align-items: center;
     padding: 1rem 1.5rem;
     border-bottom: 1px solid var(--ex-border);
 }
@@ -436,6 +471,7 @@ a.stepper-item.hecho:hover { border-color: var(--ex-primary); }
 .fc .fc-button-primary:hover { background: #f2f4f7; color: var(--ex-text); border-color: var(--ex-border); }
 .fc .fc-button-primary:not(:disabled).fc-button-active,
 .fc .fc-button-primary:not(:disabled):active { background: var(--ex-primary); border-color: var(--ex-primary); color: #fff; }
+.fc .fc-prev-button, .fc .fc-next-button { font-size: 1.25rem; line-height: 1; padding: .2rem .65rem .35rem; }
 .fc-event { border-radius: 6px; padding: 1px 3px; cursor: pointer; }
 .fc-event.ev-interno { background: #1d5fc4; border-color: #1d5fc4; color: #fff; }
 .fc-event.ev-externo { background: #c11574; border-color: #c11574; color: #fff; }
