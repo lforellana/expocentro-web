@@ -5,6 +5,7 @@ using Expocentro.Web.Seguridad;
 using Expocentro.Web.Services;
 using Expocentro.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,10 +14,12 @@ namespace Expocentro.Web.Controllers;
 public class HomeController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly ILogger<HomeController> _logger;
 
-    public HomeController(ApplicationDbContext context)
+    public HomeController(ApplicationDbContext context, ILogger<HomeController> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     // PANEL PRINCIPAL DEL EMPLEADO
@@ -99,6 +102,25 @@ public class HomeController : Controller
         return View();
     }
 
+    // PÁGINAS DE ESTADO (404 y otros errores sin contenido)
+    // Program.cs re-ejecuta aquí cualquier respuesta 4xx/5xx vacía
+    // (UseStatusCodePagesWithReExecute), conservando el código original.
+    // Sin restricción de verbo: un POST que termina en 404 también llega aquí.
+
+    [AllowAnonymous]
+    [Route("/estado/{codigo:int}")]
+    public IActionResult Estado(int codigo)
+    {
+        // Acceso directo a /estado/xxx (sin re-ejecución): tratarlo como 404
+        if (HttpContext.Features.Get<IStatusCodeReExecuteFeature>() == null)
+        {
+            codigo = StatusCodes.Status404NotFound;
+        }
+
+        Response.StatusCode = codigo;
+        return View(codigo);
+    }
+
     [AllowAnonymous]
     [ResponseCache(
         Duration = 0,
@@ -106,11 +128,19 @@ public class HomeController : Controller
         NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel
+        var seguimiento = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+
+        // El usuario ve el código de seguimiento; aquí queda junto al error
+        // para encontrarlo en los registros (docs/operacion.md).
+        var fallo = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+        if (fallo != null)
         {
-            RequestId =
-                Activity.Current?.Id
-                ?? HttpContext.TraceIdentifier
-        });
+            _logger.LogError(fallo.Error,
+                "Error no controlado en {Ruta} · seguimiento {Seguimiento} · usuario {UsuarioId}",
+                fallo.Path, seguimiento,
+                User.Identity?.IsAuthenticated == true ? User.ObtenerUsuarioId() : (int?)null);
+        }
+
+        return View(new ErrorViewModel { RequestId = seguimiento });
     }
 }

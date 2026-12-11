@@ -1,0 +1,12 @@
+# Expocentro · CCIC
+# Solo las páginas públicas de Expocentro se pueden indexar.
+# Todo lo demás (solicitudes, tickets, administración) requiere iniciar sesión.
+User-agent: *
+Allow: /espacios
+Allow: /servicios
+Allow: /como-llegar
+Allow: /solicitar-cotizacion
+Allow: /images/
+Allow: /css/
+Allow: /lib/
+Disallow: /

@@ -1,0 +1,42 @@
+@*
+    Metadatos comunes a los dos layouts: descripción, ícono, PWA y Open Graph.
+    Cada vista puede definir ViewData["Descripcion"] (texto para buscadores y
+    para la tarjeta al compartir) y ViewData["NoIndexar"] = true.
+*@
+@{
+    const string DescripcionGeneral =
+        "Sistema de la Cámara de Comercio e Industrias de Cortés para solicitar salones y eventos en Expocentro " +
+        "y pedir apoyo a TI, Marketing y Servicios Generales.";
+
+    var descripcion = ViewData["Descripcion"] as string ?? DescripcionGeneral;
+    var titulo = $"{ViewData["Title"]} · Expocentro";
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<meta name="description" content="@descripcion" />
+@if (ViewData["NoIndexar"] is true)
+{
+    <meta name="robots" content="noindex" />
+}
+<meta name="theme-color" content="#0f2340" />
+
+@* Íconos: pestaña, marcadores, pantalla de inicio del iPhone y manifest de la PWA *@
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/png" href="/images/iconos/icono-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="Expocentro" />
+
+@* Open Graph: tarjeta con imagen al compartir el enlace *@
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Expocentro · CCIC" />
+<meta property="og:locale" content="es_HN" />
+<meta property="og:title" content="@titulo" />
+<meta property="og:description" content="@descripcion" />
+<meta property="og:url" content="@(baseUrl + Context.Request.Path)" />
+<meta property="og:image" content="@(baseUrl)/images/og-expocentro.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Expocentro: gestión de eventos y solicitudes de la CCIC" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script src="~/js/pwa.js" asp-append-version="true" defer></script>

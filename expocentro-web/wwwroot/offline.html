@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sin conexión · Expocentro</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0f2340" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+    <!-- Página que el service worker muestra cuando no hay conexión (en vez del error del navegador) -->
+    <main class="acceso">
+        <div class="acceso-card">
+            <div class="text-center mb-4">
+                <img src="/images/logo-expocentro.png" alt="Expocentro · Eventos y Convenciones" class="acceso-logo" />
+            </div>
+            <div class="ex-card ex-card-body p-4">
+                <h1 class="h4 fw-bold mb-2">Estás sin conexión</h1>
+                <p class="text-muted">No pudimos llegar al servidor. Revisa el wifi o los datos móviles.</p>
+
+                <h2 class="h6 fw-bold mt-4">Qué puedes hacer</h2>
+                <ul class="mb-3">
+                    <li>Ver las páginas de Expocentro que ya abriste antes en este dispositivo:
+                        <a href="/espacios">Espacios</a>, <a href="/servicios">Servicios</a>
+                        y <a href="/como-llegar">Cómo llegar</a>.</li>
+                    <li>Volver a intentar cuando tengas señal.</li>
+                </ul>
+
+                <h2 class="h6 fw-bold">Qué necesita conexión</h2>
+                <ul class="mb-4">
+                    <li>Crear o revisar solicitudes de eventos y tickets.</li>
+                    <li>El calendario de salones y las bandejas de Coordinación y de tu área.</li>
+                    <li>Si estabas llenando un formulario, todavía no se envió: inténtalo de nuevo con conexión.</li>
+                </ul>
+
+                <a href="/" class="btn btn-primary w-100">Volver a intentar</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

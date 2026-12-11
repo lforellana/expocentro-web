@@ -34,3 +34,24 @@
 - Retroalimentación: pendiente, el formulario de Solicitar cotización todavía no envía la información a nadie (es una maqueta); hay que conectarlo o avisar al visitante.
 
 - Verificación: medición automática en Edge (sin desbordes, sin campos sin etiqueta, sin botones sin nombre en todas las pantallas revisadas) y 48 pruebas automatizadas superadas.
+
+**Aplicación instalable (PWA)**
+- HTTPS: la app solo responde por HTTPS, con TLS 1.2 como mínimo y HSTS (ya estaba).
+- Manifest (`manifest.webmanifest`) con nombre, nombre corto, íconos de 192 y 512 px (y uno «maskable» para Android), `start_url`, `display: standalone` y color del tema; enlazado desde todas las páginas. Incluye accesos directos a Mis tickets, Calendario y Nueva solicitud.
+- Ícono para iPhone: `apple-touch-icon` de 180 px.
+- Service worker con estrategia clara: la cáscara (estilos, scripts, logos, página sin conexión) se guarda al instalar; las páginas públicas piden red primero y guardan una copia; las pantallas con datos del usuario (solicitudes, tickets, calendario) van siempre a la red y no se guardan en el dispositivo. Al cerrar sesión se borran las páginas guardadas.
+- Pantalla sin conexión: si no hay señal la app abre una página propia que explica qué se puede hacer (ver Espacios, Servicios y Cómo llegar ya visitados) y qué necesita conexión, en lugar del error del navegador.
+- Verificado en Edge: manifest sin errores, service worker activo, «instalable» sin observaciones, y modo sin conexión probado.
+
+**Presentación en buscadores y al compartir**
+- `<title>` con el nombre de la app y `<html lang="es">` (ya estaban).
+- Favicon propio: se reemplazó el `favicon.ico` de la plantilla por el símbolo de Expocentro (16, 32 y 48 px).
+- Meta description en todas las páginas (una general y una propia en Espacios, Servicios, Cómo llegar y Solicitar cotización).
+- Open Graph: `og:title`, `og:description` y `og:image` (imagen de 1200 × 630 con el logo y la foto de Expocentro) para la tarjeta al compartir el enlace.
+- `robots.txt`: solo las páginas públicas se pueden recorrer; solicitudes, tickets y administración quedan fuera.
+- Página 404 propia con el diseño de la app y enlace para volver (también para errores 400/405); la pantalla de error 500 se tradujo y muestra un código de seguimiento.
+
+**Operación**
+- Nuevo documento `docs/operacion.md`: dónde corre la app, qué se registra, cómo ver los registros en Azure, cómo seguir un error a partir del código de seguimiento, chequeo de disponibilidad y qué hacer si la app no responde.
+- Chequeo de salud en `/salud` (app y base de datos).
+- Los registros de la app ahora llegan a los registros de Azure App Service; el error no controlado se registra con su código de seguimiento.

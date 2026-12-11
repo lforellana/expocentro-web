@@ -17,6 +17,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 // ============================
+// REGISTROS (LOGS)
+// ============================
+// En Azure App Service escribe en los registros de la app (Log stream y
+// archivos en LogFiles/Application) cuando "Registro de aplicaciones" está
+// activado en el portal. Fuera de Azure no hace nada. Ver docs/operacion.md.
+builder.Logging.AddAzureWebAppDiagnostics();
+
+// ============================
 // BASE DE DATOS Y SERVICIOS
 // ============================
 
@@ -29,6 +37,10 @@ builder.Services.AddScoped<DisponibilidadService>();
 builder.Services.AddScoped<SolicitudEstadoService>();
 builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Tickets.TicketService>();
+
+// Chequeo de salud en /salud (disponibilidad y base de datos)
+builder.Services.AddHealthChecks()
+    .AddCheck<SaludBaseDatos>("base-de-datos");
 
 // ============================
 // NOTIFICACIONES POR CORREO
@@ -203,6 +215,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// 404 y otros errores sin contenido: página propia con el diseño de la app
+app.UseStatusCodePagesWithReExecute("/estado/{0}");
+
 app.UseHttpsRedirection();
 app.UseCabecerasSeguridad(app.Environment);
 app.UseRouting();
@@ -211,6 +226,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Disponibilidad: 200 "Healthy" si la app y PostgreSQL responden; 503 si no.
+// Es público (sin datos sensibles) para que lo consulte el monitoreo.
+app.MapHealthChecks("/salud");
 
 app.MapControllerRoute(
     name: "default",
