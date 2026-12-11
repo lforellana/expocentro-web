@@ -1,0 +1,46 @@
+@model int
+@{
+    var noEncontrado = Model == 404;
+    ViewData["Title"] = noEncontrado ? "Página no encontrada" : "No se pudo completar";
+    ViewData["NoIndexar"] = true;
+    var autenticado = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="ex-card mx-auto" style="max-width: 560px">
+    <div class="vacio">
+        <i class="bi @(noEncontrado ? "bi-signpost-split" : "bi-exclamation-octagon")" aria-hidden="true"></i>
+        <p class="page-kicker mt-3 mb-1">Error @Model</p>
+        @if (noEncontrado)
+        {
+            <h1 class="h3 fw-bold">No encontramos esta página</h1>
+            <p>
+                La dirección no existe, cambió o no tienes acceso a lo que buscas.
+                Revisa el enlace o vuelve al inicio.
+            </p>
+        }
+        else
+        {
+            <h1 class="h3 fw-bold">No pudimos completar la solicitud</h1>
+            <p>
+                Algo no salió como esperábamos. Si llenabas un formulario, vuelve a la página
+                anterior, recárgala e inténtalo de nuevo.
+            </p>
+        }
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+            @if (autenticado)
+            {
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    Ir al inicio
+                </a>
+                <a asp-controller="Tickets" asp-action="Index" class="btn btn-light">Mis tickets</a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Espacios" class="btn btn-primary">
+                    Ir a Expocentro
+                </a>
+                <a asp-controller="Cuenta" asp-action="Entrar" class="btn btn-light">Iniciar sesión</a>
+            }
+        </div>
+    </div>
+</section>
