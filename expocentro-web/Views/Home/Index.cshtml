@@ -69,7 +69,7 @@
                         {
                             <tr data-href="@Url.Action("Details", "Coordinacion", new { id = e.Id })">
                                 <td class="text-nowrap">@Fechas.Rango(e.FechaHoraInicio, e.FechaHoraFin)</td>
-                                <td><span class="fw-semibold">@e.NombreEvento</span> <partial name="_TipoEvento" model="e.TipoEvento" /></td>
+                                <td><a class="fw-semibold fila-enlace" asp-controller="Coordinacion" asp-action="Details" asp-route-id="@e.Id">@e.NombreEvento</a> <partial name="_TipoEvento" model="e.TipoEvento" /></td>
                                 <td>@e.Salon.Nombre</td>
                                 <td class="text-end">@e.CantidadPersonas</td>
                             </tr>
@@ -126,7 +126,7 @@
                     {
                         <tr data-href="@Url.Action("Details", "Solicitudes", new { id = s.Id })">
                             <td>
-                                <div class="fw-semibold">@s.NombreEvento</div>
+                                <a class="fw-semibold fila-enlace" asp-controller="Solicitudes" asp-action="Details" asp-route-id="@s.Id">@s.NombreEvento</a>
                                 <div class="small text-muted">@s.Codigo</div>
                             </td>
                             <td class="text-nowrap">@s.FechaHoraInicio.ToString("ddd dd/MM/yyyy")</td>

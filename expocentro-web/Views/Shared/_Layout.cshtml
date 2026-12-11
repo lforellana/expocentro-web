@@ -58,9 +58,10 @@
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
+<a href="#contenido" class="saltar-contenido">Saltar al contenido</a>
 <div class="app-shell">
 
-    <aside class="app-sidebar" id="sidebar">
+    <aside class="app-sidebar" id="sidebar" aria-label="Menú principal">
 
         <a class="app-brand" asp-controller="Home" asp-action="Index" aria-label="Expocentro - Inicio">
             <img src="~/images/logo-expocentro.png" asp-append-version="true" alt="Expocentro · Eventos y Convenciones" class="app-brand-img" />
@@ -157,13 +158,13 @@
         @if (autenticado)
         {
             <div class="app-user">
-                <span class="app-avatar">@iniciales</span>
+                <span class="app-avatar" aria-hidden="true">@iniciales</span>
                 <div class="app-user-info">
                     <strong title="@nombre">@nombre</strong>
                     <small>@rolTexto@(ModoAuth.EsDesarrollo ? " · modo prueba" : "")</small>
                 </div>
                 <form asp-controller="Cuenta" asp-action="Salir" method="post">
-                    <button type="submit" class="btn-salir" title="Cerrar sesión">
+                    <button type="submit" class="btn-salir" title="Cerrar sesión" aria-label="Cerrar sesión">
                         <i class="bi bi-box-arrow-right fs-5"></i>
                     </button>
                 </form>
@@ -184,17 +185,18 @@
     <div class="app-main">
 
         <header class="app-topbar">
-            <button class="btn btn-sm" type="button" id="sidebarToggle" aria-label="Abrir menú">
+            <button class="btn btn-sm" type="button" id="sidebarToggle" aria-label="Abrir menú"
+                    aria-controls="sidebar" aria-expanded="false">
                 <i class="bi bi-list fs-4"></i>
             </button>
             <a asp-controller="Home" asp-action="Index" class="app-topbar-brand">
                 <img src="~/images/expocentro-simbolo.png" alt="" />
                 <strong>Expocentro</strong>
             </a>
-            <span class="app-avatar">@iniciales</span>
+            <span class="app-avatar" aria-hidden="true">@iniciales</span>
         </header>
 
-        <main class="app-content">
+        <main class="app-content" id="contenido" tabindex="-1">
             @RenderBody()
         </main>
 

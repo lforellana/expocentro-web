@@ -10,15 +10,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const toggle = document.getElementById("sidebarToggle");
 
     function cerrarMenu() {
-        sidebar?.classList.remove("abierto");
+        if (!sidebar?.classList.contains("abierto")) return;
+        sidebar.classList.remove("abierto");
         backdrop?.classList.remove("visible");
+        toggle?.setAttribute("aria-expanded", "false");
+        toggle?.focus();
     }
 
     toggle?.addEventListener("click", function () {
         sidebar.classList.add("abierto");
         backdrop.classList.add("visible");
+        toggle.setAttribute("aria-expanded", "true");
+        // Llevar el foco al primer enlace del menú para seguir con el teclado
+        sidebar.querySelector("a, button")?.focus();
     });
     backdrop?.addEventListener("click", cerrarMenu);
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") cerrarMenu();
+    });
 
     // ---------- Filas de tabla clicables ----------
     document.querySelectorAll("tr[data-href]").forEach(function (fila) {
