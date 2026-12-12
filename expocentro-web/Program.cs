@@ -37,6 +37,7 @@ builder.Services.AddScoped<DisponibilidadService>();
 builder.Services.AddScoped<SolicitudEstadoService>();
 builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Tickets.TicketService>();
+builder.Services.AddScoped<Expocentro.Web.Services.Reportes.ReportesService>();
 
 // Chequeo de salud en /salud (disponibilidad y base de datos)
 builder.Services.AddHealthChecks()

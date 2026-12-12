@@ -32,10 +32,16 @@
     var areaActual = Context.Request.Query["area"].ToString();
 
     // Agentes de un área (o Administrador): bandeja de tickets con los que esperan ser tomados
-    var areasAgente = autenticado
-        ? await Db.AgentesArea.Where(x => x.UsuarioId == User.ObtenerUsuarioId() && x.Activo)
-            .Select(x => x.AreaServicioId).ToListAsync()
-        : new List<int>();
+    var agenteDe = autenticado
+        ? (await Db.AgentesArea.Where(x => x.UsuarioId == User.ObtenerUsuarioId() && x.Activo)
+            .Select(x => new { x.AreaServicioId, x.EsResponsable }).ToListAsync())
+            .Select(x => (x.AreaServicioId, x.EsResponsable)).ToList()
+        : new List<(int AreaServicioId, bool EsResponsable)>();
+    var areasAgente = agenteDe.Select(x => x.AreaServicioId).ToList();
+    var esResponsable = agenteDe.Any(x => x.EsResponsable);
+
+    // Reportes: una sola entrada en el menú, en la sección del rol más alto
+    var reportesEn = esAdmin ? "admin" : esCoordinador ? "coordinacion" : esResponsable ? "area" : null;
     var esAgente = esAdmin || areasAgente.Count > 0;
     var ticketsSinAsignar = esAgente
         ? await Db.Tickets.CountAsync(x => x.AsignadoUsuarioId == null
@@ -105,6 +111,12 @@
                             <span class="nav-count">@ticketsSinAsignar</span>
                         }
                     </a>
+                    @if (reportesEn == "area")
+                    {
+                        <a class="@Activo("Reportes")" asp-controller="Reportes" asp-action="Index">
+                            <i class="bi bi-bar-chart-line"></i> Reportes
+                        </a>
+                    }
                 }
 
                 @if (esCoordinador)
@@ -120,11 +132,20 @@
                     <a class="@Activo("EventosExternos")" asp-controller="EventosExternos" asp-action="Create">
                         <i class="bi bi-building-add"></i> Registrar evento externo
                     </a>
+                    @if (reportesEn == "coordinacion")
+                    {
+                        <a class="@Activo("Reportes")" asp-controller="Reportes" asp-action="Index">
+                            <i class="bi bi-bar-chart-line"></i> Reportes
+                        </a>
+                    }
                 }
 
                 @if (esAdmin)
                 {
                     <div class="app-nav-title">Administración</div>
+                    <a class="@Activo("Reportes")" asp-controller="Reportes" asp-action="Index">
+                        <i class="bi bi-bar-chart-line"></i> Reportes
+                    </a>
                     <a class="@Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index">
                         <i class="bi bi-people"></i> Usuarios
                     </a>
@@ -201,7 +222,8 @@
         </main>
 
         <footer class="app-footer">
-            &copy; @DateTime.Now.Year Expocentro · Cámara de Comercio e Industrias de Cortés
+            &copy; @DateTime.Now.Year Expocentro · Cámara de Comercio e Industrias de Cortés ·
+            <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </footer>
     </div>
 </div>

@@ -6,6 +6,7 @@ Allow: /espacios
 Allow: /servicios
 Allow: /como-llegar
 Allow: /solicitar-cotizacion
+Allow: /privacidad
 Allow: /images/
 Allow: /css/
 Allow: /lib/

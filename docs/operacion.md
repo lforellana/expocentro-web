@@ -110,6 +110,49 @@ Invoke-WebRequest https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.a
 - PostgreSQL guarda respaldos automáticos de los últimos **7 días**. Se puede restaurar a un punto en el tiempo desde el portal: servidor → Restaurar. Se crea un servidor nuevo.
 - Los archivos adjuntos se guardan en la base de datos, así que entran en el mismo respaldo.
 
+## Métricas y reportes del negocio
+
+Pantalla **Reportes** (`/Reportes`). Muestra la métrica clave y el embudo principal del período elegido y permite exportarlos.
+
+**Quién ve qué** (también en [permisos.md](permisos.md)):
+
+| Reporte | Lo ven | Alcance |
+|---|---|---|
+| Solicitudes de eventos | Coordinación y Administrador | Todas las solicitudes |
+| Tickets | Administrador | Todas las áreas (con filtro por área) |
+| Tickets | Responsable de un área | Solo su área. Si pide otra área en la URL, se ignora |
+
+Cualquier otro usuario recibe «Acceso denegado». El enlace aparece en el menú una sola vez, en la sección del rol más alto: Administración, Coordinación o Mi área.
+
+**Filtro por fechas.** Usa «Desde» y «Hasta», con ambos días incluidos y en hora de Honduras. Por defecto toma los últimos 30 días. Tiene atajos: últimos 30 días, este mes, mes anterior y este año. Cuenta las solicitudes y tickets **creados** en el período.
+
+**Solicitudes de eventos**
+- **Métrica clave: tasa de aprobación** = aprobadas ÷ (aprobadas + rechazadas), solo de eventos internos.
+- **Embudo:** Creadas → Enviadas → Revisadas (Coordinación la tomó o ya decidió) → Aprobadas. Cada etapa muestra la cantidad y el porcentaje respecto a la etapa anterior. Se calcula con el historial de estados, así que una solicitud aprobada y luego cancelada cuenta como aprobada en el embudo.
+- Además: respuesta promedio de Coordinación (horas del envío a la decisión), personas en eventos confirmados, eventos externos registrados y eventos confirmados por salón.
+- Los eventos externos no entran en el embudo porque Coordinación los registra ya confirmados. Sí cuentan en la ocupación por salón.
+
+**Tickets**
+- **Métrica clave: resueltos a tiempo** = tickets resueltos antes de su fecha límite ÷ tickets resueltos. La fecha límite depende de la prioridad: Urgente 2 h, Alta 8 h, Media 24 h, Baja 72 h.
+- **Embudo:** Creados → Atendidos (un agente lo tomó o fue asignado) → Resueltos → Cerrados.
+- Además: tiempo promedio hasta resolver, abiertos fuera de tiempo hoy, cancelados y una tabla por área.
+
+**Exportación (CSV para Excel)**
+- Cada reporte tiene dos botones:
+  - **Exportar resumen:** indicadores, embudo y tabla por salón o por área.
+  - **Exportar detalle:** una fila por solicitud o ticket.
+- El archivo es CSV en UTF-8 con BOM, separado por comas. Excel lo abre con doble clic, con tildes y ñ. Las fechas van en formato `aaaa-mm-dd hh:mm`, hora de Honduras.
+- **Minimización de datos:** el detalle no incluye correos ni teléfonos. Los tickets van sin título, descripción ni nombre del solicitante; solo departamento, categoría y quién lo atiende.
+- **Protección:** un texto que empieza con `=`, `+`, `-` o `@` se exporta con un apóstrofo adelante, para que Excel no lo ejecute como fórmula (inyección CSV).
+- **Auditoría:** cada exportación queda en la bitácora: «Reporte exportado», con el período, el número de filas y el nombre del archivo. Se puede filtrar por el tipo «Reportes».
+
+**Analítica de uso.** La app **no usa herramientas de analítica** (Google Analytics, Clarity, etc.) ni cookies de seguimiento, y no envía datos de uso a terceros. Las métricas se calculan con los datos propios del sistema y se muestran como totales. Así lo dice la [política de privacidad](../expocentro-web/Views/Home/Privacy.cshtml) (`/privacidad`, enlazada en el pie de página). Si en el futuro se agrega una herramienta de analítica, hay que:
+1. Actualizar la política de privacidad antes de activarla.
+2. Configurarla sin datos personales: sin nombre, correo, id de usuario ni texto de formularios; con IP anonimizada; y sin registrar las URL con ids de solicitudes o tickets.
+3. Agregar su dominio a la CSP (`Seguridad/CabecerasSeguridad.cs`).
+
+Los cálculos están en `Services/Reportes/ReporteCalculos.cs` y se prueban en `ReportesTests`.
+
 ## Pendiente
 
 - **Application Insights** (nivel gratuito, 5 GB al mes): guarda registros y excepciones con historia, y permite alertas por correo cuando aumentan los errores 5xx. Incluye una **prueba de disponibilidad** que consulta `/salud` cada 5 minutos desde varias regiones. Hoy no está creado.

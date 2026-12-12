@@ -26,7 +26,8 @@ CCIC, y correrlas en cada cambio antes de que llegue a Azure.
   `tests/Expocentro.Web.Tests/TicketsModeloTests.cs` (5 pruebas) y
   `tests/Expocentro.Web.Tests/TicketServiceTests.cs` (10 pruebas) y
   `tests/Expocentro.Web.Tests/TicketReglasTests.cs` (9 pruebas) y
-  `tests/Expocentro.Web.Tests/TicketNotificacionTests.cs` (4 pruebas), 48 en total
+  `tests/Expocentro.Web.Tests/TicketNotificacionTests.cs` (4 pruebas) y
+  `tests/Expocentro.Web.Tests/ReportesTests.cs` (5 pruebas), 53 en total
 - **Herramientas:** xUnit y EF Core InMemory. Cada prueba crea su propia base en memoria con los
   salones y estados iniciales reales del sistema (los mismos `HasData` de `ApplicationDbContext`),
   así que no necesita PostgreSQL ni conexión a Azure.
@@ -65,6 +66,11 @@ En `TicketReglasTests` se prueba la gestión:
 En `TicketNotificacionTests` se prueban los destinatarios de los correos de tickets: nunca se avisa
 a quien hizo la acción y no quedan correos vacíos ni repetidos. También se prueba que la plantilla
 escapa el HTML del comentario y omite las filas vacías.
+
+En `ReportesTests` se prueban la métrica clave y el embudo de solicitudes y de tickets con casos
+conocidos: una solicitud aprobada y luego cancelada, un evento externo y tickets resueltos antes y
+después de su fecha límite. También se prueba que sin datos no se divide entre cero, que el período
+incluye el último día completo y que el CSV lleva BOM y escapa comas, comillas y fórmulas.
 
 Para comprobar que las pruebas detectan errores reales, se desactivó a propósito la regla de
 salones combinados en el código: la prueba correspondiente falló y se restauró el código.

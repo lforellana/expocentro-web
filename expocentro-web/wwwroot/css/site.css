@@ -439,6 +439,15 @@ a.stepper-item.hecho:hover { border-color: var(--ex-primary); }
 }
 .timeline-meta { font-size: .8rem; color: var(--ex-muted); }
 
+/* Reportes: embudo */
+.embudo { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.embudo-texto { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-end; margin-bottom: .35rem; }
+.embudo-cantidad { font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.embudo-barra { background: #eef2f7; border-radius: 8px; height: 14px; overflow: hidden; }
+.embudo-barra span { display: block; height: 100%; background: var(--ex-primary); border-radius: 8px; }
+.embudo-barra span.final { background: #067647; }
+.stat-card.border-primary { border-color: var(--ex-primary); box-shadow: 0 0 0 3px rgba(29,95,196,.08); }
+
 /* Estado vacío */
 .vacio { text-align: center; padding: 3rem 1.5rem; }
 .vacio i { font-size: 2.5rem; color: #98a2b3; }

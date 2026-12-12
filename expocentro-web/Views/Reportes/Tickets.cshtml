@@ -1,0 +1,106 @@
+@model ReporteTicketsViewModel
+@{
+    ViewData["Title"] = "Reportes de tickets";
+    ViewData["Pestanas"] = Model.Pestanas;
+    ViewData["Periodo"] = Model.Periodo;
+    ViewData["Accion"] = "Tickets";
+    ViewData["Exportar"] = "ExportarTickets";
+    ViewData["AreaId"] = Model.AreaId;
+    ViewData["Areas"] = Model.Areas;
+    var r = Model.Resumen;
+    string Num(double? v, string sufijo = "") => v is double d ? d.ToString("0.#") + sufijo : "—";
+    var alcance = Model.AreaId is int id ? Model.Areas.First(a => a.Id == id).Nombre
+        : Model.Areas.Count == 1 ? Model.Areas[0].Nombre : "todas las áreas";
+}
+
+<partial name="_Encabezado" />
+
+<p class="small text-muted">
+    Tickets de <strong>@alcance</strong> creados del <strong>@Model.Periodo.Texto</strong> (@Model.Total en total).
+</p>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card border-primary">
+            <span class="stat-icon bg-soft-primary"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@Num(r.PorcentajeATiempo, " %")</div>
+                <div class="stat-label"><strong>Métrica clave:</strong> resueltos a tiempo</div>
+                <div class="small text-muted">@r.ResueltosATiempo de @r.Resueltos dentro de la fecha límite</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon bg-soft-warning"><i class="bi bi-stopwatch" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@Num(r.HorasResolucionPromedio, " h")</div>
+                <div class="stat-label">Tiempo promedio hasta resolver</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon bg-soft-danger"><i class="bi bi-alarm" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@r.AbiertosVencidos</div>
+                <div class="stat-label">Abiertos fuera de tiempo hoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon bg-soft-secondary"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@r.Cancelados</div>
+                <div class="stat-label">Cancelados</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <section class="ex-card h-100">
+            <div class="ex-card-header"><h2>Embudo de tickets</h2></div>
+            <div class="ex-card-body">
+                @if (r.Embudo[0].Cantidad == 0)
+                {
+                    <p class="text-muted mb-0">No hay tickets creados en este período.</p>
+                }
+                else
+                {
+                    <partial name="_Embudo" model="r.Embudo" />
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="ex-card h-100">
+            <div class="ex-card-header"><h2>Por área</h2></div>
+            @if (r.PorArea.Count == 0)
+            {
+                <div class="ex-card-body text-muted">Sin tickets en este período.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-ex">
+                        <thead><tr><th>Área</th><th class="text-end">Creados</th><th class="text-end">Resueltos</th><th class="text-end">A tiempo</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in r.PorArea)
+                            {
+                                <tr>
+                                    <td>@a.Area</td>
+                                    <td class="text-end">@a.Creados</td>
+                                    <td class="text-end">@a.Resueltos</td>
+                                    <td class="text-end">@Num(a.PorcentajeATiempo, " %")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

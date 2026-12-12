@@ -102,6 +102,13 @@ public class HomeController : Controller
         return View();
     }
 
+    [AllowAnonymous]
+    [HttpGet("/privacidad")]
+    public IActionResult Privacy()
+    {
+        return View();
+    }
+
     // PÁGINAS DE ESTADO (404 y otros errores sin contenido)
     // Program.cs re-ejecuta aquí cualquier respuesta 4xx/5xx vacía
     // (UseStatusCodePagesWithReExecute), conservando el código original.
