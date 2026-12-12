@@ -78,30 +78,69 @@ Limitación: en Windows el registro de la app en el sistema de archivos **se apa
 
 ## Disponibilidad
 
-**Chequeo de salud: `GET /salud`.** Es público, no requiere sesión y no expone datos.
-- `200 Healthy`: la app responde y se conecta a PostgreSQL.
-- `503 Unhealthy`: la app responde pero no llega a la base de datos.
-- Sin respuesta o error de conexión: la app está caída o el App Service está detenido.
+**Endpoint de salud: `GET /api/salud`** (`/salud` es un alias con la misma respuesta).
+
+```
+GET https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.azurewebsites.net/api/salud
+
+200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store, no-cache
+
+{"ok":true,"estado":"ok","baseDatos":"ok","duracionMs":3,"hora":"2026-12-12T00:34:29+00:00"}
+```
+
+| Respuesta | Significa |
+|---|---|
+| `200` con `"ok":true` | La app responde y PostgreSQL contesta |
+| `503` con `"ok":false, "baseDatos":"falla"` | La app responde pero no llega a la base de datos |
+| Sin respuesta, tiempo agotado o 403 «site stopped» | La app está caída, detenida o sin cuota de CPU |
+
+Cómo está hecho:
+- **Público y liviano:** sin sesión (no pasa por el filtro de autorización), sin datos de nadie y sin caché.
+- **Un solo chequeo a la base:** abre una conexión a PostgreSQL (`Database.CanConnectAsync`), sin consultas a tablas. Si tarda más de **5 segundos**, se da por fallido.
+- **Siempre la misma forma de JSON.** Nunca incluye el mensaje de error, el nombre del servidor ni la cadena de conexión: el detalle queda solo en los registros.
+- El código está en `Services/SaludBaseDatos.cs` (chequeo y respuesta) y `Program.cs`. Se prueba en `SaludTests`.
+- La app tiene API propia, así que no hace falta un archivo estático tipo `/salud.json`. Este endpoint prueba algo más que «el sitio está publicado»: también que la app arrancó y llega a la base.
+
+**Monitoreo de disponibilidad: workflow «Disponibilidad»** (`.github/workflows/disponibilidad.yml`).
+- GitHub Actions visita `/api/salud` **cada 15 minutos**. También se puede lanzar a mano: Actions → Disponibilidad → *Run workflow*.
+- Da la app por disponible con un código 2xx y `"ok":true` en el cuerpo.
+- Si falla, reintenta 3 veces, con 20 segundos entre intentos y hasta 60 segundos de espera cada uno, porque el plan F1 se duerme y el primer acceso puede tardar. Si los tres fallan, el workflow termina en **error**.
+- **Aviso por correo:** GitHub envía un correo cuando falla un workflow programado. Se configura en GitHub → Settings → Notifications → **Actions**: activar «Send notifications for failed workflows only». El aviso llega a quien hizo el último cambio en la programación (`cron`) del workflow.
+- **Historial:** en Actions → Disponibilidad se ven todas las corridas; cada una deja en el resumen el JSON recibido.
+- **Costo:** ninguno, porque el repositorio es público y los minutos de Actions son gratis.
+
+Limitaciones del monitoreo con GitHub Actions:
+- Las ejecuciones programadas pueden retrasarse algunos minutos cuando GitHub tiene mucha carga.
+- GitHub **desactiva** los workflows programados después de 60 días sin actividad en el repositorio. Si eso pasa, se reactiva en Actions → Disponibilidad → *Enable workflow*.
+- Cada visita despierta la app, así que en F1 consume un poco de la cuota diaria de CPU.
+- Visita desde los servidores de GitHub, no desde Honduras. Si la red de la CCIC no llega a Azure, este monitoreo no lo detecta.
+- Para producción conviene sumar un monitor externo con alertas inmediatas. Dos opciones:
+  - **Application Insights**, con una prueba de disponibilidad estándar (ver «Pendiente»).
+  - Un servicio gratuito como **UptimeRobot** o **Better Stack**: monitor HTTP(s) a `/api/salud` cada 5 minutos, con la palabra clave `"ok":true`.
+
+**Revisión manual:**
 
 ```powershell
-Invoke-WebRequest https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.azurewebsites.net/salud
+Invoke-RestMethod https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.azurewebsites.net/api/salud
 ```
 
 **Qué esperar del plan gratuito (F1):**
 - **Arranque en frío:** sin «Always On», la app se duerme tras unos 20 minutos sin visitas. La primera visita después tarda varios segundos. Es normal en F1.
 - **Cuota de CPU:** 60 minutos de CPU al día. Si se agota, Azure detiene la app hasta el día siguiente (error 403 «site stopped»).
 - **Sin SLA, sin «Health check» automático y sin ranuras de despliegue.**
-- Para producción se recomienda **Basic B1 o superior**: Always On, «Health check» apuntando a `/salud` y SLA de 99.95 %.
+- Para producción se recomienda **Basic B1 o superior**: Always On, «Health check» apuntando a `/api/salud` y SLA de 99.95 %.
 
 **Después de cada despliegue:**
 1. Los dos workflows de GitHub Actions en verde.
-2. `/salud` responde `Healthy`.
+2. `/api/salud` responde `{"ok":true,...}`.
 3. `/espacios` responde 200 y `/` redirige al inicio de sesión de Microsoft.
 4. Las migraciones de base de datos se aplican **antes** del merge y deben ser compatibles con la versión anterior.
 
 **Si la app no responde:**
 1. `az webapp show -g rg-expocentro-dev -n expocentro-web-dev --query state`: si no dice `Running`, iniciarla con `az webapp start`.
-2. Si `/salud` da 503: revisar que el servidor PostgreSQL esté en estado `Ready` y que las reglas de firewall permitan los servicios de Azure.
+2. Si `/api/salud` da 503 (`"baseDatos":"falla"`): revisar que el servidor PostgreSQL esté en estado `Ready` y que las reglas de firewall permitan los servicios de Azure.
 3. Revisar la cuota de CPU en el portal: App Service → Cuotas.
 4. `az webapp restart -g rg-expocentro-dev -n expocentro-web-dev`.
 5. Si el problema empezó con un despliegue: revertir el merge en GitHub (botón *Revert*) y dejar que el workflow vuelva a desplegar.
@@ -155,7 +194,7 @@ Los cálculos están en `Services/Reportes/ReporteCalculos.cs` y se prueban en `
 
 ## Pendiente
 
-- **Application Insights** (nivel gratuito, 5 GB al mes): guarda registros y excepciones con historia, y permite alertas por correo cuando aumentan los errores 5xx. Incluye una **prueba de disponibilidad** que consulta `/salud` cada 5 minutos desde varias regiones. Hoy no está creado.
+- **Application Insights** (nivel gratuito, 5 GB al mes): guarda registros y excepciones con historia, y permite alertas por correo cuando aumentan los errores 5xx. Incluye una **prueba de disponibilidad** que consulta `/api/salud` cada 5 minutos desde varias regiones, con alertas inmediatas; complementa el workflow «Disponibilidad». Hoy no está creado.
 - **Alerta de métrica «Http 5xx»** en el App Service, si no se usa Application Insights.
 - **Rotar el secreto de Entra ID** antes de producción ([entra-id.md](entra-id.md)).
 - **Subir de plan** (B1) al pasar a producción.

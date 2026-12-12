@@ -64,3 +64,8 @@
 - Permisos: eventos para Coordinación y Administrador; tickets para el Administrador y para el responsable de cada área (solo la suya). Matriz de permisos actualizada.
 - Política de privacidad propia (`/privacidad`, enlazada en el pie de página): la app no usa analítica de terceros ni cookies de seguimiento.
 - 5 pruebas automatizadas nuevas (embudo, métrica clave, período y CSV): 53 en total.
+
+**Endpoint de salud y monitoreo de disponibilidad**
+- `GET /api/salud`: público, sin sesión y sin caché. Responde JSON `{"ok":true,...}` con 200 si la app y la base de datos responden, y 503 con `"ok":false` si no. Tiempo máximo de 5 s y sin detalles del error. `/salud` queda como alias.
+- Workflow «Disponibilidad» en GitHub Actions: visita `/api/salud` cada 15 minutos, con 3 reintentos por el arranque en frío del plan F1. Si falla, GitHub avisa por correo.
+- 2 pruebas automatizadas nuevas (respuesta sana y con falla, sin filtrar el error): 55 en total.

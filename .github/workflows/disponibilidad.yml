@@ -1,0 +1,45 @@
+# Monitoreo de disponibilidad: visita /api/salud cada 15 minutos.
+# Si la app no responde {"ok":true} con código 2xx, el workflow falla y GitHub
+# avisa por correo (Settings → Notifications → Actions → "Only notify for failed workflows").
+# Ver docs/operacion.md.
+name: Disponibilidad
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: disponibilidad
+  cancel-in-progress: false
+
+jobs:
+  salud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.azurewebsites.net/api/salud
+    steps:
+      - name: GET /api/salud
+        run: |
+          # El plan F1 se duerme sin visitas: el primer intento puede tardar.
+          # Se reintenta 3 veces antes de dar la app por caída.
+          for intento in 1 2 3; do
+            rm -f salud.json
+            # Sin conexión curl igual imprime 000 como código
+            codigo=$(curl -s -o salud.json -w '%{http_code}' --max-time 60 "$URL" || true)
+            cuerpo=$(cat salud.json 2>/dev/null || true)
+            echo "Intento $intento: HTTP $codigo $cuerpo"
+            if [[ "$codigo" =~ ^2 ]] && grep -q '"ok":true' salud.json; then
+              echo "### ✅ Expocentro disponible" >> "$GITHUB_STEP_SUMMARY"
+              echo "\`$cuerpo\`" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "### ❌ Expocentro no responde bien en /api/salud" >> "$GITHUB_STEP_SUMMARY"
+          echo "Último resultado: HTTP $codigo \`$cuerpo\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::La app no respondió {\"ok\":true} en /api/salud (HTTP $codigo)"
+          exit 1
