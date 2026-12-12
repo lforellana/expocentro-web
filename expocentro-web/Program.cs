@@ -40,9 +40,10 @@ builder.Services.AddScoped<Expocentro.Web.Services.Tickets.TicketService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Reportes.ReportesService>();
 
 // Chequeo de salud en /api/salud (disponibilidad y base de datos).
-// Tiempo máximo de 5 s para que el monitoreo no quede esperando.
+// Tiempo máximo de 10 s: la primera conexión a PostgreSQL tras un arranque en frío
+// (F1) tarda unos 4 s; con 10 s hay margen sin dejar al monitoreo esperando de más.
 builder.Services.AddHealthChecks()
-    .AddCheck<SaludBaseDatos>("base-de-datos", timeout: TimeSpan.FromSeconds(5));
+    .AddCheck<SaludBaseDatos>("base-de-datos", timeout: TimeSpan.FromSeconds(10));
 
 // ============================
 // NOTIFICACIONES POR CORREO

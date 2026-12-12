@@ -98,7 +98,7 @@ Cache-Control: no-store, no-cache
 
 Cómo está hecho:
 - **Público y liviano:** sin sesión (no pasa por el filtro de autorización), sin datos de nadie y sin caché.
-- **Un solo chequeo a la base:** abre una conexión a PostgreSQL (`Database.CanConnectAsync`), sin consultas a tablas. Si tarda más de **5 segundos**, se da por fallido.
+- **Un solo chequeo a la base:** abre una conexión a PostgreSQL (`Database.CanConnectAsync`), sin consultas a tablas. Si tarda más de **10 segundos**, se da por fallido. Después de un arranque en frío del plan F1, la primera conexión tarda unos 4 s; las siguientes, milisegundos.
 - **Siempre la misma forma de JSON.** Nunca incluye el mensaje de error, el nombre del servidor ni la cadena de conexión: el detalle queda solo en los registros.
 - El código está en `Services/SaludBaseDatos.cs` (chequeo y respuesta) y `Program.cs`. Se prueba en `SaludTests`.
 - La app tiene API propia, así que no hace falta un archivo estático tipo `/salud.json`. Este endpoint prueba algo más que «el sitio está publicado»: también que la app arrancó y llega a la base.
