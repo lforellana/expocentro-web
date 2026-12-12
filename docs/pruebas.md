@@ -27,7 +27,8 @@ CCIC, y correrlas en cada cambio antes de que llegue a Azure.
   `tests/Expocentro.Web.Tests/TicketServiceTests.cs` (10 pruebas) y
   `tests/Expocentro.Web.Tests/TicketReglasTests.cs` (9 pruebas) y
   `tests/Expocentro.Web.Tests/TicketNotificacionTests.cs` (4 pruebas) y
-  `tests/Expocentro.Web.Tests/ReportesTests.cs` (5 pruebas), 53 en total
+  `tests/Expocentro.Web.Tests/ReportesTests.cs` (5 pruebas) y
+  `tests/Expocentro.Web.Tests/SaludTests.cs` (2 pruebas), 55 en total
 - **Herramientas:** xUnit y EF Core InMemory. Cada prueba crea su propia base en memoria con los
   salones y estados iniciales reales del sistema (los mismos `HasData` de `ApplicationDbContext`),
   así que no necesita PostgreSQL ni conexión a Azure.

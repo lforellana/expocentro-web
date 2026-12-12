@@ -39,9 +39,10 @@ builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Tickets.TicketService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Reportes.ReportesService>();
 
-// Chequeo de salud en /salud (disponibilidad y base de datos)
+// Chequeo de salud en /api/salud (disponibilidad y base de datos).
+// Tiempo máximo de 5 s para que el monitoreo no quede esperando.
 builder.Services.AddHealthChecks()
-    .AddCheck<SaludBaseDatos>("base-de-datos");
+    .AddCheck<SaludBaseDatos>("base-de-datos", timeout: TimeSpan.FromSeconds(5));
 
 // ============================
 // NOTIFICACIONES POR CORREO
@@ -228,9 +229,14 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// Disponibilidad: 200 "Healthy" si la app y PostgreSQL responden; 503 si no.
-// Es público (sin datos sensibles) para que lo consulte el monitoreo.
-app.MapHealthChecks("/salud");
+// Disponibilidad: 200 {"ok":true,...} si la app y PostgreSQL responden; 503 {"ok":false,...} si no.
+// Público, sin sesión y sin caché (no-store). /salud queda como alias.
+var opcionesSalud = new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    ResponseWriter = SaludRespuesta.EscribirAsync
+};
+app.MapHealthChecks("/api/salud", opcionesSalud);
+app.MapHealthChecks("/salud", opcionesSalud);
 
 app.MapControllerRoute(
     name: "default",
