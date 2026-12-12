@@ -1,0 +1,92 @@
+@*
+    Encabezado común de los reportes: pestañas por rol, filtro de fechas,
+    rangos rápidos y botones de exportación.
+    ViewData: "Pestanas" (PestanasReportes), "Periodo" (PeriodoReporte),
+    "Accion" (Eventos|Tickets), "Exportar" (acción CSV), "AreaId" (int?), "Areas".
+*@
+@{
+    var pestanas = (PestanasReportes)ViewData["Pestanas"]!;
+    var periodo = (PeriodoReporte)ViewData["Periodo"]!;
+    var accion = (string)ViewData["Accion"]!;
+    var exportar = (string)ViewData["Exportar"]!;
+    var areaId = ViewData["AreaId"] as int?;
+    var areas = ViewData["Areas"] as List<(int Id, string Nombre)> ?? new();
+
+    var hoy = DateOnly.FromDateTime(Fechas.Ahora());
+    var inicioMes = new DateOnly(hoy.Year, hoy.Month, 1);
+    var rangos = new (string Texto, DateOnly Desde, DateOnly Hasta)[]
+    {
+        ("Últimos 30 días", hoy.AddDays(-29), hoy),
+        ("Este mes", inicioMes, hoy),
+        ("Mes anterior", inicioMes.AddMonths(-1), inicioMes.AddDays(-1)),
+        ("Este año", new DateOnly(hoy.Year, 1, 1), hoy)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Reportes</h1>
+        <p>Métrica clave y embudo del período. Exporta los datos para usarlos en Excel.</p>
+    </div>
+</div>
+
+@if (pestanas.Eventos && pestanas.Tickets)
+{
+    <nav class="ex-tabs" aria-label="Tipo de reporte">
+        <a asp-action="Eventos" asp-route-desde="@periodo.Desde.ToString("yyyy-MM-dd")" asp-route-hasta="@periodo.Hasta.ToString("yyyy-MM-dd")"
+           class="@(pestanas.Actual == "eventos" ? "active" : "")" aria-current="@(pestanas.Actual == "eventos" ? "page" : null)">
+            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i> Solicitudes de eventos
+        </a>
+        <a asp-action="Tickets" asp-route-desde="@periodo.Desde.ToString("yyyy-MM-dd")" asp-route-hasta="@periodo.Hasta.ToString("yyyy-MM-dd")"
+           class="@(pestanas.Actual == "tickets" ? "active" : "")" aria-current="@(pestanas.Actual == "tickets" ? "page" : null)">
+            <i class="bi bi-ticket-perforated me-1" aria-hidden="true"></i> Tickets
+        </a>
+    </nav>
+}
+
+<form method="get" asp-action="@accion" class="ex-card ex-card-body mb-3 py-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-lg-2">
+            <label class="form-label small" for="desde">Desde</label>
+            <input type="date" class="form-control px-2" id="desde" name="desde" value="@periodo.Desde.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small" for="hasta">Hasta</label>
+            <input type="date" class="form-control px-2" id="hasta" name="hasta" value="@periodo.Hasta.ToString("yyyy-MM-dd")" required />
+        </div>
+        @if (areas.Count > 1)
+        {
+            <div class="col-lg-3">
+                <label class="form-label small" for="area">Área</label>
+                <select class="form-select" id="area" name="area">
+                    <option value="">Todas</option>
+                    @foreach (var a in areas)
+                    {
+                        <option value="@a.Id" selected="@(a.Id == areaId)">@a.Nombre</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-lg-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Aplicar</button>
+        </div>
+        <div class="col-lg d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a class="btn btn-light" asp-action="@exportar" asp-route-desde="@periodo.Desde.ToString("yyyy-MM-dd")"
+               asp-route-hasta="@periodo.Hasta.ToString("yyyy-MM-dd")" asp-route-area="@areaId" asp-route-tipo="resumen">
+                <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i> Exportar resumen
+            </a>
+            <a class="btn btn-light" asp-action="@exportar" asp-route-desde="@periodo.Desde.ToString("yyyy-MM-dd")"
+               asp-route-hasta="@periodo.Hasta.ToString("yyyy-MM-dd")" asp-route-area="@areaId" asp-route-tipo="detalle">
+                <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i> Exportar detalle
+            </a>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-2 small">
+        <span class="text-muted">Rápido:</span>
+        @foreach (var r in rangos)
+        {
+            <a asp-action="@accion" asp-route-desde="@r.Desde.ToString("yyyy-MM-dd")" asp-route-hasta="@r.Hasta.ToString("yyyy-MM-dd")"
+               asp-route-area="@areaId">@r.Texto</a>
+        }
+    </div>
+</form>

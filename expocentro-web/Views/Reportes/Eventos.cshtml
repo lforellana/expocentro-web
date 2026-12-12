@@ -1,0 +1,105 @@
+@model ReporteEventosViewModel
+@{
+    ViewData["Title"] = "Reportes de eventos";
+    ViewData["Pestanas"] = Model.Pestanas;
+    ViewData["Periodo"] = Model.Periodo;
+    ViewData["Accion"] = "Eventos";
+    ViewData["Exportar"] = "ExportarEventos";
+    var r = Model.Resumen;
+    string Num(double? v, string sufijo = "") => v is double d ? d.ToString("0.#") + sufijo : "—";
+}
+
+<partial name="_Encabezado" />
+
+<p class="small text-muted">
+    Solicitudes creadas del <strong>@Model.Periodo.Texto</strong> (@Model.Total en total).
+    El embudo y la tasa de aprobación cuentan solo los eventos internos; los externos los registra Coordinación ya confirmados.
+</p>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card border-primary">
+            <span class="stat-icon bg-soft-primary"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@Num(r.TasaAprobacion, " %")</div>
+                <div class="stat-label"><strong>Métrica clave:</strong> tasa de aprobación</div>
+                <div class="small text-muted">@r.Aprobadas aprobadas de @(r.Aprobadas + r.Rechazadas) decididas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon bg-soft-warning"><i class="bi bi-stopwatch" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@Num(r.HorasRespuestaPromedio, " h")</div>
+                <div class="stat-label">Respuesta promedio de Coordinación</div>
+                <div class="small text-muted">Del envío a la aprobación o el rechazo</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon bg-soft-success"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@r.PersonasAprobadas.ToString("N0")</div>
+                <div class="stat-label">Personas en eventos confirmados</div>
+                <div class="small text-muted">Internos y externos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon bg-soft-secondary"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <div>
+                <div class="stat-value">@r.ExternosRegistrados</div>
+                <div class="stat-label">Eventos externos registrados</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <section class="ex-card h-100">
+            <div class="ex-card-header"><h2>Embudo de solicitudes internas</h2></div>
+            <div class="ex-card-body">
+                @if (Model.Resumen.Embudo[0].Cantidad == 0)
+                {
+                    <p class="text-muted mb-0">No hay solicitudes internas creadas en este período.</p>
+                }
+                else
+                {
+                    <partial name="_Embudo" model="r.Embudo" />
+                    <div class="d-flex flex-wrap gap-3 small text-muted mt-3">
+                        <span>Rechazadas: <strong>@r.Rechazadas</strong></span>
+                        <span>Canceladas: <strong>@r.Canceladas</strong></span>
+                        <span>Quedaron en borrador: <strong>@r.Borradores</strong></span>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="ex-card h-100">
+            <div class="ex-card-header"><h2>Eventos confirmados por salón</h2></div>
+            @if (r.PorSalon.Count == 0)
+            {
+                <div class="ex-card-body text-muted">Sin eventos confirmados en este período.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-ex">
+                        <thead><tr><th>Salón</th><th class="text-end">Eventos</th><th class="text-end">Personas</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in r.PorSalon)
+                            {
+                                <tr><td>@s.Salon</td><td class="text-end">@s.Eventos</td><td class="text-end">@s.Personas.ToString("N0")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

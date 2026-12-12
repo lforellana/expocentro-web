@@ -46,6 +46,8 @@ public static class AccionesAuditoria
     public const string SalonCrear = "Salon.Crear";
     public const string SalonEditar = "Salon.Editar";
 
+    public const string ReporteExportar = "Reporte.Exportar";
+
     public static readonly IReadOnlyDictionary<string, string> Nombres =
         new Dictionary<string, string>
         {
@@ -79,7 +81,8 @@ public static class AccionesAuditoria
             [AreaEditar] = "Área de servicio modificada",
             [AreaAgente] = "Agentes de área modificados",
             [SalonCrear] = "Salón creado",
-            [SalonEditar] = "Salón modificado"
+            [SalonEditar] = "Salón modificado",
+            [ReporteExportar] = "Reporte exportado"
         };
 
     /// <summary>Categorías para el filtro de la pantalla (prefijo → nombre).</summary>
@@ -94,7 +97,8 @@ public static class AccionesAuditoria
             ["Ticket"] = "Tickets",
             ["Area"] = "Áreas de servicio",
             ["Usuario"] = "Usuarios",
-            ["Salon"] = "Salones"
+            ["Salon"] = "Salones",
+            ["Reporte"] = "Reportes"
         };
 
     public static string Nombre(string accion) =>

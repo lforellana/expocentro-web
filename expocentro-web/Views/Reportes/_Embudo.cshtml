@@ -1,0 +1,30 @@
+@model IReadOnlyList<EtapaEmbudo>
+@{
+    var inicio = Model.Count > 0 ? Model[0].Cantidad : 0;
+}
+@* Cada etapa muestra cantidad, barra proporcional al inicio y conversión desde la etapa anterior *@
+<ol class="embudo">
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var e = Model[i];
+        var ancho = inicio == 0 || e.Cantidad == 0 ? 0 : Math.Max(2, 100.0 * e.Cantidad / inicio);
+        <li>
+            <div class="embudo-texto">
+                <div>
+                    <strong>@e.Nombre</strong>
+                    <span class="small text-muted d-block">@e.Descripcion</span>
+                </div>
+                <div class="text-end">
+                    <span class="embudo-cantidad">@e.Cantidad</span>
+                    @if (e.PorcentajeAnterior is double p)
+                    {
+                        <span class="small text-muted d-block">@p.ToString("0.#")&nbsp;% de la etapa anterior</span>
+                    }
+                </div>
+            </div>
+            <div class="embudo-barra" aria-hidden="true">
+                <span class="@(i == Model.Count - 1 ? "final" : "")" style="width: @ancho.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+            </div>
+        </li>
+    }
+</ol>

@@ -46,6 +46,9 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Administrar usuarios (rol, departamento, activo) | ❌ | ❌ | ❌ | ✅ |
 | Administrar salones (capacidad, salones combinados, activo) | ❌ | ❌ | ❌ | ✅ |
 | Consultar la bitácora de auditoría | ❌ | ❌ | ❌ | ✅ |
+| Ver y exportar reportes de solicitudes de eventos | ❌ | ❌ | ✅ | ✅ |
+| Ver y exportar reportes de tickets | ❌ | 🔒 responsable del área, solo su área | 🔒 responsable del área, solo su área | ✅ todas las áreas |
+| Ver la política de privacidad | ✅ | ✅ | ✅ | ✅ |
 
 ## Reglas de propiedad del dato
 

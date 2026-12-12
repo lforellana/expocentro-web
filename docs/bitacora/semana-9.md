@@ -55,3 +55,12 @@
 - Nuevo documento `docs/operacion.md`: dónde corre la app, qué se registra, cómo ver los registros en Azure, cómo seguir un error a partir del código de seguimiento, chequeo de disponibilidad y qué hacer si la app no responde.
 - Chequeo de salud en `/salud` (app y base de datos).
 - Los registros de la app ahora llegan a los registros de Azure App Service; el error no controlado se registra con su código de seguimiento.
+
+**Reportes del negocio**
+- Nueva pantalla Reportes con filtro por fechas (atajos: últimos 30 días, este mes, mes anterior, este año).
+- Solicitudes de eventos: métrica clave «tasa de aprobación», embudo Creadas → Enviadas → Revisadas → Aprobadas, respuesta promedio de Coordinación y eventos confirmados por salón.
+- Tickets: métrica clave «resueltos a tiempo» (dentro de la fecha límite de su prioridad), embudo Creados → Atendidos → Resueltos → Cerrados y resumen por área.
+- Exportación a CSV que abre directo en Excel (resumen y detalle), sin correos ni teléfonos, con protección contra fórmulas y registrada en la auditoría.
+- Permisos: eventos para Coordinación y Administrador; tickets para el Administrador y para el responsable de cada área (solo la suya). Matriz de permisos actualizada.
+- Política de privacidad propia (`/privacidad`, enlazada en el pie de página): la app no usa analítica de terceros ni cookies de seguimiento.
+- 5 pruebas automatizadas nuevas (embudo, métrica clave, período y CSV): 53 en total.
