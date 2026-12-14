@@ -1,0 +1,41 @@
+@inject Expocentro.Web.Seguridad.ModoAutenticacion ModoAuth
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    ViewData["Descripcion"] = "Inicia sesión en el sistema de gestión de eventos y solicitudes de Expocentro con tu cuenta de Microsoft de la CCIC.";
+    Layout = "_LayoutAcceso";
+    var returnUrl = ViewData["ReturnUrl"] as string ?? "/";
+}
+
+<h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
+<p class="text-muted">
+    Sistema de gestión de eventos y solicitudes de Expocentro · CCIC.
+</p>
+
+<form method="get" asp-controller="Cuenta" asp-action="Entrar" class="mb-3">
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button type="submit" class="btn btn-primary btn-lg w-100">
+        <i class="bi bi-microsoft me-2" aria-hidden="true"></i> Iniciar sesión con Microsoft
+    </button>
+</form>
+
+<ul class="small text-muted mb-3 ps-3">
+    <li>Usa tu cuenta institucional de la CCIC (<strong>@@ccichonduras.org</strong>).</li>
+    <li>
+        Te llevaremos a la página segura de Microsoft (<code>login.microsoftonline.com</code>) para escribir tu contraseña
+        y, si aplica, tu segundo factor. Microsoft Entra ID verifica tu identidad con <strong>OAuth 2.0 / OpenID Connect</strong>;
+        Expocentro nunca ve ni guarda tu contraseña.
+    </li>
+    <li>La primera vez se crea tu usuario con el rol Solicitante; Coordinación y Administración se asignan aparte.</li>
+</ul>
+
+@if (ModoAuth.EsDesarrollo)
+{
+    <div class="alert alert-warning small mb-3">
+        Este ambiente está en <strong>modo prueba</strong>: el botón abre la selección de usuarios de demostración.
+    </div>
+}
+
+<div class="d-flex justify-content-between small">
+    <a asp-controller="Home" asp-action="Index">← Volver a Expocentro</a>
+    <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
+</div>

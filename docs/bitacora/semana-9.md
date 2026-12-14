@@ -69,3 +69,8 @@
 - `GET /api/salud`: público, sin sesión y sin caché. Responde JSON `{"ok":true,...}` con 200 si la app y la base de datos responden, y 503 con `"ok":false` si no. Tiempo máximo de 10 s (la primera conexión tras un arranque en frío tarda unos 4 s) y sin detalles del error. `/salud` queda como alias.
 - Workflow «Disponibilidad» en GitHub Actions: visita `/api/salud` cada 15 minutos, con 3 reintentos por el arranque en frío del plan F1. Si falla, GitHub avisa por correo.
 - 2 pruebas automatizadas nuevas (respuesta sana y con falla, sin filtrar el error): 55 en total.
+
+**Página de inicio pública**
+- La dirección principal (`/`) llevaba a los visitantes sin sesión directo al inicio de sesión de Microsoft, así que los buscadores, las tarjetas al compartir y el validador veían la página de Microsoft: sin meta description, sin Open Graph y sin manifest. Ahora, sin sesión, `/` muestra una bienvenida pública de Expocentro, con enlaces a Espacios, Servicios, Cómo llegar y Cotización y un botón para iniciar sesión. Con sesión sigue mostrando el panel del empleado.
+- Página de inicio de sesión propia en `/login`: explica el acceso con la cuenta de Microsoft de la CCIC (OAuth 2.0 / OpenID Connect con Microsoft Entra ID; la app nunca ve la contraseña) y tiene el botón «Iniciar sesión con Microsoft». Los enlaces «Iniciar sesión» del sitio llevan ahí.
+- Código de verificación del curso publicado en `/verificacion.txt` y en la etiqueta `<meta name="verificacion">`.
