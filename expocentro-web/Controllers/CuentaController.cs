@@ -31,6 +31,23 @@ public class CuentaController : Controller
         _usuarios = usuarios;
     }
 
+    // PÁGINA DE INICIO DE SESIÓN (/login)
+    // Explica cómo se entra y ofrece el botón de Microsoft (OAuth 2.0 / OpenID Connect).
+    // La autenticación la hace Microsoft Entra ID: la app nunca ve ni guarda contraseñas.
+    [HttpGet("/login")]
+    public IActionResult Login(string? returnUrl = null)
+    {
+        var destino = Url.IsLocalUrl(returnUrl) ? returnUrl : "/";
+
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return LocalRedirect(destino);
+        }
+
+        ViewData["ReturnUrl"] = destino;
+        return View();
+    }
+
     // INICIAR SESIÓN (redirige a Entra ID o al acceso de desarrollo)
     [HttpGet]
     public IActionResult Entrar(string? returnUrl = null)

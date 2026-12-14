@@ -22,7 +22,9 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Acción | Anónimo | Solicitante | Coordinador | Administrador |
 |---|:-:|:-:|:-:|:-:|
 | Ver espacios, servicios, cómo llegar, cotización | ✅ | ✅ | ✅ | ✅ |
-| Ver panel de inicio | ❌ | ✅ | ✅ | ✅ |
+| Ver la página de bienvenida (`/` sin sesión) | ✅ | — | — | — |
+| Página de inicio de sesión (`/login`) | ✅ | — | — | — |
+| Ver panel de inicio (`/` con sesión) | ❌ | ✅ | ✅ | ✅ |
 | Ver calendario de ocupación de salones | ❌ | ✅ | ✅ | ✅ |
 | Crear solicitud de evento interno | ❌ | ✅ | ✅ | ✅ |
 | Editar solicitud (datos, montaje, servicios, alimentación) | ❌ | 🔒 en Borrador | 🔒 en Borrador | 🔒 en Borrador |

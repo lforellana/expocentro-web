@@ -194,7 +194,7 @@
         else
         {
             <div class="app-user">
-                <a class="btn btn-primary w-100" asp-controller="Cuenta" asp-action="Entrar">
+                <a class="btn btn-primary w-100" asp-controller="Cuenta" asp-action="Login">
                     <i class="bi bi-microsoft me-1"></i> Iniciar sesión
                 </a>
             </div>
@@ -214,7 +214,16 @@
                 <img src="~/images/expocentro-simbolo.png" alt="" />
                 <strong>Expocentro</strong>
             </a>
-            <span class="app-avatar" aria-hidden="true">@iniciales</span>
+            @if (autenticado)
+            {
+                <span class="app-avatar" aria-hidden="true">@iniciales</span>
+            }
+            else
+            {
+                <a asp-controller="Cuenta" asp-action="Login" class="btn btn-sm" aria-label="Iniciar sesión" title="Iniciar sesión">
+                    <i class="bi bi-person-circle fs-4"></i>
+                </a>
+            }
         </header>
 
         <main class="app-content" id="contenido" tabindex="-1">

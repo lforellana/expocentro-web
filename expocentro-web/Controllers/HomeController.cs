@@ -22,9 +22,17 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    // PANEL PRINCIPAL DEL EMPLEADO
+    // INICIO
+    // Sin sesión: página pública de bienvenida (buscadores, enlaces compartidos,
+    // PWA instalada). Con sesión: panel principal del empleado.
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return View("Bienvenida");
+        }
+
         var usuarioId = User.ObtenerUsuarioId();
 
         var mias = _context.SolicitudesEvento
