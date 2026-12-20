@@ -42,6 +42,24 @@ builder.Services.AddScoped<Expocentro.Web.Services.Reportes.ReportesService>();
 builder.Services.AddSingleton(_ => Expocentro.Web.Services.Ayuda.ManualUsuario.Cargar(
     Path.Combine(AppContext.BaseDirectory, "Ayuda", "manual.md")));
 
+// Cuentas de demostración (apagadas salvo Demo:Habilitado=true y sus contraseñas)
+builder.Services.Configure<CuentasDemoOptions>(builder.Configuration.GetSection("Demo"));
+builder.Services.AddSingleton<CuentasDemo>();
+
+// Máximo 10 intentos de inicio de sesión demo cada 5 minutos por IP
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(CuentasDemo.PoliticaIntentos, context =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(5)
+            }));
+});
+
 // Chequeo de salud en /api/salud (disponibilidad y base de datos).
 // Tiempo máximo de 10 s: la primera conexión a PostgreSQL tras un arranque en frío
 // (F1) tarda unos 4 s; con 10 s hay margen sin dejar al monitoreo esperando de más.
@@ -93,8 +111,14 @@ var permitirDesarrollo =
 
 if (entraConfigurado)
 {
+    // La sesión se lee de la cookie y Microsoft solo se usa para iniciarla (challenge).
+    // Así la cookie también vale para las cuentas de demostración, que no pasan por Microsoft.
     builder.Services
-        .AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+        .AddAuthentication(options =>
+        {
+            options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+        })
         .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("AzureAd"));
 
     // Al validar el token: registrar/actualizar el usuario y agregar roles
@@ -227,6 +251,7 @@ app.UseStatusCodePagesWithReExecute("/estado/{0}");
 app.UseHttpsRedirection();
 app.UseCabecerasSeguridad(app.Environment);
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

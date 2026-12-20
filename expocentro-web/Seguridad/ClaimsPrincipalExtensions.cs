@@ -35,4 +35,10 @@ public static class ClaimsPrincipalExtensions
     {
         return user.IsInRole(Roles.Administrador);
     }
+
+    /// <summary>Sesión iniciada con una cuenta de demostración.</summary>
+    public static bool EsDemo(this ClaimsPrincipal user)
+    {
+        return user.HasClaim(ExpocentroClaims.Demo, "true");
+    }
 }

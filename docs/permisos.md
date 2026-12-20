@@ -15,6 +15,10 @@ el usuario empieza a recibir las notificaciones de Coordinación. El rol guardad
 automáticamente: si se quita el *App role* en Entra ID, hay que bajar el rol también en la pantalla *Usuarios*.
 Un usuario marcado como inactivo no puede iniciar sesión.
 
+**Cuentas de demostración** (`@expocentro.demo`, una por rol): entran con correo y contraseña en
+`/login` solo si están encendidas en la configuración (ver [operacion.md](operacion.md)). Tienen los
+permisos de su rol, salvo que **no pueden modificar usuarios reales**.
+
 ## Acciones por rol
 
 Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido

@@ -149,6 +149,38 @@ Invoke-RestMethod https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.a
 - PostgreSQL guarda respaldos automáticos de los últimos **7 días**. Se puede restaurar a un punto en el tiempo desde el portal: servidor → Restaurar. Se crea un servidor nuevo.
 - Los archivos adjuntos se guardan en la base de datos, así que entran en el mismo respaldo.
 
+## Cuentas de demostración
+
+Tres cuentas ficticias, una por rol, para que alguien externo (por ejemplo, el docente del curso)
+use la app sin una cuenta de Microsoft de la CCIC. Entran por el formulario *Cuentas de
+demostración* de `/login`, que solo aparece cuando están encendidas.
+
+| Correo | Rol |
+|---|---|
+| `demo.solicitante@expocentro.demo` | Solicitante |
+| `demo.coordinador@expocentro.demo` | Coordinador |
+| `demo.admin@expocentro.demo` | Administrador |
+
+**Encender:** en Azure Portal → App Service → *Variables de entorno*, agregar:
+
+| Nombre | Valor |
+|---|---|
+| `Demo__Habilitado` | `true` |
+| `Demo__ClaveSolicitante` | contraseña de al menos 12 caracteres |
+| `Demo__ClaveCoordinador` | otra contraseña |
+| `Demo__ClaveAdministrador` | otra contraseña |
+
+Las contraseñas solo se guardan ahí y en la entrega del curso, **nunca en el repositorio**. Una
+cuenta sin contraseña (o con menos de 12 caracteres) queda apagada.
+
+**Apagar:** borrar `Demo__Habilitado` (o ponerlo en `false`). Para cortar una sola cuenta sin
+reiniciar la app, desactivarla en *Administración → Usuarios*.
+
+**Qué pueden hacer:** lo mismo que su rol, con tres límites: no pueden modificar usuarios reales,
+no reciben correos (sus direcciones son ficticias) y cerrar sesión no pasa por Microsoft. Lo que
+hagan (solicitudes, aprobaciones, tickets) se guarda en la base de datos como cualquier otro dato,
+con su nombre en la auditoría.
+
 ## Métricas y reportes del negocio
 
 Pantalla **Reportes** (`/Reportes`). Muestra la métrica clave y el embudo principal del período elegido y permite exportarlos.

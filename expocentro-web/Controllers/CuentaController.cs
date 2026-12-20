@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Expocentro.Web.Controllers;
@@ -18,14 +19,20 @@ public class CuentaController : Controller
     private readonly ModoAutenticacion _modo;
     private readonly UsuarioSincronizacionService _usuarios;
     private readonly AuditoriaService _auditoria;
+    private readonly CuentasDemo _demo;
+    private readonly ILogger<CuentaController> _logger;
 
     public CuentaController(
         ApplicationDbContext context,
         ModoAutenticacion modo,
         UsuarioSincronizacionService usuarios,
-        AuditoriaService auditoria)
+        AuditoriaService auditoria,
+        CuentasDemo demo,
+        ILogger<CuentaController> logger)
     {
         _auditoria = auditoria;
+        _demo = demo;
+        _logger = logger;
         _context = context;
         _modo = modo;
         _usuarios = usuarios;
@@ -46,6 +53,44 @@ public class CuentaController : Controller
 
         ViewData["ReturnUrl"] = destino;
         return View();
+    }
+
+    // CUENTAS DE DEMOSTRACIÓN (correo y contraseña; ver Seguridad/CuentasDemo.cs)
+    // Apagadas por defecto. Máximo 10 intentos cada 5 minutos por IP.
+    [HttpPost("/login")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(CuentasDemo.PoliticaIntentos)]
+    public async Task<IActionResult> LoginDemo(string? correo, string? clave, string? returnUrl = null)
+    {
+        if (!_demo.Habilitado)
+        {
+            return NotFound();
+        }
+
+        var destino = Url.IsLocalUrl(returnUrl) ? returnUrl! : "/";
+        var cuenta = _demo.Validar(correo, clave);
+        var identidad = cuenta == null
+            ? null
+            : await _usuarios.IdentidadDemoAsync(cuenta, CookieAuthenticationDefaults.AuthenticationScheme);
+
+        if (identidad == null)
+        {
+            _logger.LogWarning("Intento fallido con una cuenta de demostración desde {Ip}",
+                HttpContext.Connection.RemoteIpAddress);
+
+            ViewData["ReturnUrl"] = destino;
+            ViewData["CorreoDemo"] = correo;
+            ViewData["ErrorDemo"] = cuenta == null
+                ? "El correo o la contraseña no son correctos."
+                : "Esta cuenta de demostración está desactivada.";
+            return View(nameof(Login));
+        }
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identidad));
+
+        return LocalRedirect(destino);
     }
 
     // INICIAR SESIÓN (redirige a Entra ID o al acceso de desarrollo)
@@ -82,7 +127,8 @@ public class CuentaController : Controller
             RedirectUri = Url.Action(nameof(SesionCerrada))
         };
 
-        if (_modo.EsEntraId)
+        // Las cuentas demo no pasan por Microsoft: basta con borrar la cookie
+        if (_modo.EsEntraId && !User.EsDemo())
         {
             return SignOut(
                 propiedades,
