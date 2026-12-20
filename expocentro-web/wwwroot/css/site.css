@@ -511,3 +511,26 @@ a.stepper-item.hecho:hover { border-color: var(--ex-primary); }
 .alert { border-radius: 12px; }
 .badge-soft { background: #f0f2f5; color: #344054; font-weight: 500; }
 .min-w-0 { min-width: 0; }
+
+/* Manual de usuario (/ayuda): HTML generado desde docs/manual.md */
+.manual h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 1rem; scroll-margin-top: 1rem; }
+.manual h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.75rem; scroll-margin-top: 1rem; }
+.manual img {
+    display: block;
+    margin: 1rem 0 1.5rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, .08);
+}
+.manual blockquote {
+    border-left: 4px solid var(--ex-primary);
+    background: #f5f8ff;
+    padding: .6rem 1rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 1rem;
+}
+.manual blockquote p:last-child { margin-bottom: 0; }
+.manual table { font-size: .95rem; }
+.manual-indice { position: sticky; top: 1.5rem; }
+.manual-indice li { padding: .2rem 0; }
+@media (max-width: 1199.98px) { .manual-indice { position: static; } }

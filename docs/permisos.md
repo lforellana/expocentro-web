@@ -51,6 +51,7 @@ Leyenda: ✅ permitido · 🔒 solo sobre datos propios · ❌ no permitido
 | Ver y exportar reportes de solicitudes de eventos | ❌ | ❌ | ✅ | ✅ |
 | Ver y exportar reportes de tickets | ❌ | 🔒 responsable del área, solo su área | 🔒 responsable del área, solo su área | ✅ todas las áreas |
 | Ver la política de privacidad | ✅ | ✅ | ✅ | ✅ |
+| Manual de usuario (`/ayuda`; muestra primero las secciones del rol) | ✅ | ✅ | ✅ | ✅ |
 
 ## Reglas de propiedad del dato
 

@@ -38,6 +38,9 @@ builder.Services.AddScoped<SolicitudEstadoService>();
 builder.Services.AddScoped<AuditoriaService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Tickets.TicketService>();
 builder.Services.AddScoped<Expocentro.Web.Services.Reportes.ReportesService>();
+// Manual de usuario (/ayuda): docs/manual.md se copia a la salida como Ayuda/manual.md
+builder.Services.AddSingleton(_ => Expocentro.Web.Services.Ayuda.ManualUsuario.Cargar(
+    Path.Combine(AppContext.BaseDirectory, "Ayuda", "manual.md")));
 
 // Chequeo de salud en /api/salud (disponibilidad y base de datos).
 // Tiempo máximo de 10 s: la primera conexión a PostgreSQL tras un arranque en frío

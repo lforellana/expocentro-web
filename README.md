@@ -71,6 +71,16 @@ LEARN-CAP-56CA9155
 
 ---
 
+## Manual de usuario
+
+Guía por rol (visitantes, empleados, agentes y responsables de área, Coordinación y Administración),
+con pasos y capturas: [docs/manual.md](docs/manual.md).
+
+El mismo manual está dentro de la aplicación, en el menú **Ayuda** (`/ayuda`), que muestra primero
+las secciones del rol de quien lo abre.
+
+---
+
 ## Stack tecnológico
 
 El proyecto será desarrollado principalmente con tecnologías del ecosistema **.NET**, utilizando PostgreSQL como motor de base de datos.
