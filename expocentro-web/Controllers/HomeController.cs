@@ -3,6 +3,7 @@ using Expocentro.Web.Data;
 using Expocentro.Web.Models;
 using Expocentro.Web.Seguridad;
 using Expocentro.Web.Services;
+using Expocentro.Web.Services.Ayuda;
 using Expocentro.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
@@ -115,6 +116,56 @@ public class HomeController : Controller
     public IActionResult Privacy()
     {
         return View();
+    }
+
+    // MANUAL DE USUARIO (docs/manual.md)
+    // Muestra primero las secciones del rol de quien lo abre; ?todo=true muestra todas.
+    [AllowAnonymous]
+    [HttpGet("/ayuda")]
+    public async Task<IActionResult> Ayuda([FromServices] ManualUsuario manual, bool todo = false)
+    {
+        var audiencias = new HashSet<Audiencia> { Audiencia.Todos };
+        var perfil = new List<string>();
+
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            audiencias.Add(Audiencia.Empleados);
+            perfil.Add("empleados");
+
+            var usuarioId = User.ObtenerUsuarioId();
+            var agente = await _context.AgentesArea
+                .Where(x => x.UsuarioId == usuarioId && x.Activo)
+                .Select(x => x.EsResponsable)
+                .ToListAsync();
+            if (agente.Count > 0) { audiencias.Add(Audiencia.Agentes); perfil.Add("agentes de área"); }
+            if (agente.Any(x => x)) { audiencias.Add(Audiencia.Responsables); perfil.Add("responsables de área"); }
+            if (User.EsCoordinador()) { audiencias.Add(Audiencia.Coordinacion); perfil.Add("Coordinación"); }
+            if (User.EsAdministrador()) { audiencias.Add(Audiencia.Administracion); perfil.Add("Administración"); }
+        }
+        else
+        {
+            perfil.Add("visitantes");
+        }
+
+        var visibles = todo
+            ? manual.Secciones.ToList()
+            : manual.Secciones.Where(s => s.Para.Overlaps(audiencias)).ToList();
+        var ocultas = manual.Secciones.Where(s => !visibles.Contains(s)).Select(s => s.Id).ToList();
+
+        // Los enlaces del índice a secciones ocultas abren el manual completo
+        // (Markdig escribe los acentos del enlace en %XX; el id del título queda tal cual)
+        string Enlazar(string html) => ocultas.Aggregate(html, (h, id) => h
+            .Replace($"href=\"#{id}\"", $"href=\"/ayuda?todo=true#{id}\"")
+            .Replace($"href=\"#{Uri.EscapeDataString(id)}\"", $"href=\"/ayuda?todo=true#{id}\""));
+
+        return View(new AyudaViewModel
+        {
+            Introduccion = Enlazar(manual.Introduccion),
+            Secciones = visibles.Select(s => s with { Html = Enlazar(s.Html) }).ToList(),
+            Ocultas = ocultas.Count,
+            Todo = todo,
+            Perfil = string.Join(", ", perfil)
+        });
     }
 
     // PÁGINAS DE ESTADO (404 y otros errores sin contenido)

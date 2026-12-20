@@ -174,6 +174,9 @@
             <a class="@Activo("Cotizacion")" asp-controller="Cotizacion" asp-action="Index">
                 <i class="bi bi-receipt"></i> Solicitar cotización
             </a>
+            <a class="@Activo("Home", "Ayuda")" asp-controller="Home" asp-action="Ayuda">
+                <i class="bi bi-question-circle"></i> Ayuda
+            </a>
         </nav>
 
         @if (autenticado)
@@ -232,7 +235,8 @@
 
         <footer class="app-footer">
             &copy; @DateTime.Now.Year Expocentro · Cámara de Comercio e Industrias de Cortés ·
-            <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            <a asp-controller="Home" asp-action="Privacy">Privacidad</a> ·
+            <a asp-controller="Home" asp-action="Ayuda">Ayuda</a>
         </footer>
     </div>
 </div>
