@@ -4,3 +4,8 @@
 - El mismo manual se ve dentro de la app en `/ayuda` (menú **Ayuda** y pie de página). La página lee `docs/manual.md`, así que hay un solo texto que mantener. Muestra primero las secciones del rol de quien la abre: visitante, empleado, agente, responsable, Coordinación o Administración. «Ver el manual completo» muestra todas.
 - El Markdown se convierte con Markdig sin permitir HTML, así que el archivo no puede inyectar scripts.
 - 6 pruebas automatizadas nuevas: secciones y audiencias, rutas de las imágenes, HTML escapado, que cada captura citada exista y que cada enlace interno lleve a un título. 61 en total.
+
+**Presentación del producto**
+- Página única `/presentacion.html` para quien decide y para el usuario, con 8 secciones: problema, solución, funcionalidades, arquitectura, tecnologías, manual de uso resumido, cliente y autor.
+- Autocontenida: un solo archivo HTML, estilos en línea, sin JavaScript ni CSS de terceros. Lleva 4 capturas como imágenes `data:` (JPEG comprimidas) y 2 diagramas SVG en línea (arquitectura y ciclo de una solicitud). Pesa unos 300 KB.
+- Más de 1,400 palabras, responsiva (meta viewport; revisada a 1280 y 375 px sin desbordes), con enlaces a la app en vivo, al repositorio y al manual, y el token de propiedad.

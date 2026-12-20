@@ -9,6 +9,7 @@ Allow: /como-llegar
 Allow: /solicitar-cotizacion
 Allow: /privacidad
 Allow: /login
+Allow: /presentacion.html
 Allow: /images/
 Allow: /css/
 Allow: /lib/
