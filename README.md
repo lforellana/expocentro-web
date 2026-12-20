@@ -79,6 +79,15 @@ con pasos y capturas: [docs/manual.md](docs/manual.md).
 El mismo manual está dentro de la aplicación, en el menú **Ayuda** (`/ayuda`), que muestra primero
 las secciones del rol de quien lo abre.
 
+## Presentación del producto
+
+Página única y autocontenida (problema, solución, funcionalidades, arquitectura, tecnologías,
+manual resumido, cliente y autor):
+https://expocentro-web-dev-evbzhaerggg7h2g4.canadacentral-01.azurewebsites.net/presentacion.html
+
+El archivo está en `expocentro-web/wwwroot/presentacion.html`: estilos en línea, imágenes como
+`data:` URI y sin JavaScript.
+
 ---
 
 ## Stack tecnológico
