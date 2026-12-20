@@ -95,6 +95,14 @@ public class UsuariosController : Controller
                 "No puede quitarse a sí mismo el rol de administrador ni desactivarse.");
         }
 
+        // Una cuenta de demostración solo puede cambiar cuentas de demostración
+        if (User.EsDemo() && !CuentasDemo.EsDemo(usuario.Correo))
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Las cuentas de demostración no pueden modificar usuarios reales.");
+        }
+
         if (!ModelState.IsValid)
         {
             model.Nombre = usuario.Nombre;

@@ -1,4 +1,5 @@
 @inject Expocentro.Web.Seguridad.ModoAutenticacion ModoAuth
+@inject Expocentro.Web.Seguridad.CuentasDemo Demo
 @{
     ViewData["Title"] = "Iniciar sesión";
     ViewData["Descripcion"] = "Inicia sesión en el sistema de gestión de eventos y solicitudes de Expocentro con tu cuenta de Microsoft de la CCIC.";
@@ -33,6 +34,37 @@
     <div class="alert alert-warning small mb-3">
         Este ambiente está en <strong>modo prueba</strong>: el botón abre la selección de usuarios de demostración.
     </div>
+}
+
+@if (Demo.Habilitado)
+{
+    var errorDemo = ViewData["ErrorDemo"] as string;
+    <section class="border rounded-3 p-3 mb-3" aria-labelledby="tituloDemo">
+        <h2 id="tituloDemo" class="h6 fw-bold mb-1">Cuentas de demostración</h2>
+        <p class="small text-muted mb-2">
+            Solo para evaluar la aplicación con las cuentas ficticias que te entregaron
+            (<code>@@expocentro.demo</code>). El personal de la CCIC entra con Microsoft.
+        </p>
+        @if (errorDemo != null)
+        {
+            <div class="alert alert-danger small py-2" role="alert">@errorDemo</div>
+        }
+        <form method="post" asp-controller="Cuenta" asp-action="LoginDemo">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <div class="mb-2">
+                <label class="form-label small" for="correoDemo">Correo</label>
+                <input class="form-control" id="correoDemo" name="correo" type="email" required
+                       autocomplete="username" value="@(ViewData["CorreoDemo"] as string)"
+                       placeholder="demo.solicitante@@expocentro.demo" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="claveDemo">Contraseña</label>
+                <input class="form-control" id="claveDemo" name="clave" type="password" required
+                       autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-outline-primary w-100">Entrar con cuenta de demostración</button>
+        </form>
+    </section>
 }
 
 <div class="d-flex justify-content-between small">

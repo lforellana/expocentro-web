@@ -184,6 +184,60 @@ public class UsuarioSincronizacionService
         return identidad;
     }
 
+    /// <summary>
+    /// Identidad de una cuenta de demostración (sin Entra ID). La crea la primera vez y le
+    /// devuelve siempre el rol de la cuenta. Devuelve null si un administrador la desactivó.
+    /// </summary>
+    public async Task<ClaimsIdentity?> IdentidadDemoAsync(
+        CuentaDemo cuenta,
+        string authenticationType)
+    {
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Correo.ToLower() == cuenta.Correo);
+
+        if (usuario == null)
+        {
+            usuario = new Usuario
+            {
+                Nombre = cuenta.Nombre,
+                Correo = cuenta.Correo,
+                DepartamentoId = cuenta.DepartamentoId,
+                Rol = cuenta.Rol,
+                Activo = true
+            };
+            _context.Usuarios.Add(usuario);
+
+            _auditoria.RegistrarComo(usuario,
+                AccionesAuditoria.UsuarioRegistro,
+                "Cuenta de demostración registrada en su primer inicio de sesión.");
+        }
+
+        usuario.Nombre = cuenta.Nombre;
+        usuario.Rol = cuenta.Rol;
+
+        _auditoria.RegistrarComo(usuario,
+            usuario.Activo ? AccionesAuditoria.SesionInicio : AccionesAuditoria.SesionRechazada,
+            usuario.Activo
+                ? "Inicio de sesión con una cuenta de demostración."
+                : "Intento de inicio de sesión de una cuenta de demostración desactivada.");
+
+        await _context.SaveChangesAsync();
+
+        if (!usuario.Activo)
+        {
+            return null;
+        }
+
+        var identidad = ConstruirIdentidad(usuario, new[] { usuario.Rol }, authenticationType);
+
+        identidad.AddClaim(new Claim("name", usuario.Nombre));
+        identidad.AddClaim(new Claim(ClaimTypes.Name, usuario.Nombre));
+        identidad.AddClaim(new Claim(ClaimTypes.Email, usuario.Correo));
+        identidad.AddClaim(new Claim(ExpocentroClaims.Demo, "true"));
+
+        return identidad;
+    }
+
     private static ClaimsIdentity ConstruirIdentidad(
         Usuario usuario,
         IEnumerable<string> roles,

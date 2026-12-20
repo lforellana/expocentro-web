@@ -42,7 +42,17 @@ public class ColaCorreos
             FullMode = BoundedChannelFullMode.DropOldest
         });
 
-    public void Encolar(CorreoMensaje mensaje) => _canal.Writer.TryWrite(mensaje);
+    public void Encolar(CorreoMensaje mensaje)
+    {
+        // Las cuentas de demostración tienen correos ficticios (@expocentro.demo): no se les escribe
+        var para = mensaje.Para.Where(c => !Expocentro.Web.Seguridad.CuentasDemo.EsDemo(c)).ToList();
+        if (para.Count == 0)
+        {
+            return;
+        }
+
+        _canal.Writer.TryWrite(para.Count == mensaje.Para.Count ? mensaje : mensaje with { Para = para });
+    }
 
     public IAsyncEnumerable<CorreoMensaje> LeerTodoAsync(CancellationToken ct) =>
         _canal.Reader.ReadAllAsync(ct);

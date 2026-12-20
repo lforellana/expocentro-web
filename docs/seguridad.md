@@ -28,6 +28,13 @@ frente a cinco amenazas comunes de OWASP. Fecha: diciembre 2026.
   del inicio de sesión solo aceptan URLs locales (no hay redirección abierta).
 - El acceso de prueba sin Entra ID solo funciona si Entra ID **no** está configurado; en Azure está
   desactivado.
+- **Cuentas de demostración** (una por rol, para evaluar la app sin cuenta de la CCIC): apagadas por
+  defecto. Se encienden con `Demo__Habilitado=true` y una contraseña de al menos 12 caracteres por
+  cuenta en la configuración del App Service; las contraseñas nunca están en el repositorio. Se
+  comparan en tiempo constante, hay un máximo de 10 intentos cada 5 minutos por IP, cada inicio de
+  sesión queda en la auditoría, sus correos son ficticios (`@expocentro.demo`) y no reciben
+  notificaciones, y una cuenta demo no puede modificar usuarios reales. Para apagarlas: quitar
+  `Demo__Habilitado` o desactivar la cuenta en *Usuarios*.
 
 **Observaciones menores:**
 

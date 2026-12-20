@@ -30,4 +30,7 @@ public static class ExpocentroClaims
 {
     public const string UsuarioId = "expocentro:usuario_id";
     public const string Departamento = "expocentro:departamento";
+
+    /// <summary>"true" en las cuentas de demostración (ver CuentasDemo).</summary>
+    public const string Demo = "expocentro:demo";
 }
